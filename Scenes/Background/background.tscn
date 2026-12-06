@@ -1,6 +1,7 @@
-[gd_scene load_steps=2 format=3 uid="uid://cujlbmosxwr3d"]
+[gd_scene load_steps=3 format=3 uid="uid://cujlbmosxwr3d"]
 
 [ext_resource type="Texture2D" uid="uid://cjwtxtyi5r8nc" path="res://Assets/Background/Background.png" id="1_e0aul"]
+[ext_resource type="Material" path="res://Assets/Shaders/pixel_art_aa.tres" id="2_pxmat"]
 
 [node name="Background" type="Node2D"]
 
@@ -8,7 +9,9 @@
 z_index = -1
 repeat_size = Vector2(270, 0)
 autoscroll = Vector2(-20, 0)
-repeat_times = 3
+repeat_times = 5
 
 [node name="Sprite2D" type="Sprite2D" parent="ParallaxLayer"]
+texture_filter = 2
+material = ExtResource("2_pxmat")
 texture = ExtResource("1_e0aul")

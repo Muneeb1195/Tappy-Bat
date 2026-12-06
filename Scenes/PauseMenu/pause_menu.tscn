@@ -16,6 +16,47 @@ theme_override_fonts/font = ExtResource("2_mh5iq")
 theme_override_font_sizes/font_size = 48
 text = "Paused"
 
+[node name="AudioControls" type="VBoxContainer" parent="TextureRect/MarginContainer" index="1"]
+layout_mode = 2
+size_flags_horizontal = 4
+size_flags_vertical = 4
+theme_override_constants/separation = 16
+
+[node name="MusicRow" type="HBoxContainer" parent="TextureRect/MarginContainer/AudioControls" index="0"]
+layout_mode = 2
+theme_override_constants/separation = 12
+
+[node name="Label" type="Label" parent="TextureRect/MarginContainer/AudioControls/MusicRow" index="0"]
+custom_minimum_size = Vector2(76, 0)
+layout_mode = 2
+text = "Music"
+
+[node name="MusicSlider" type="HSlider" parent="TextureRect/MarginContainer/AudioControls/MusicRow" index="1"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(180, 32)
+layout_mode = 2
+size_flags_vertical = 4
+max_value = 1.0
+step = 0.05
+value = 1.0
+
+[node name="SfxRow" type="HBoxContainer" parent="TextureRect/MarginContainer/AudioControls" index="1"]
+layout_mode = 2
+theme_override_constants/separation = 12
+
+[node name="Label" type="Label" parent="TextureRect/MarginContainer/AudioControls/SfxRow" index="0"]
+custom_minimum_size = Vector2(76, 0)
+layout_mode = 2
+text = "SFX"
+
+[node name="SfxSlider" type="HSlider" parent="TextureRect/MarginContainer/AudioControls/SfxRow" index="1"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(180, 32)
+layout_mode = 2
+size_flags_vertical = 4
+max_value = 1.0
+step = 0.05
+value = 1.0
+
 [node name="Label" parent="TextureRect/MarginContainer/HBoxContainer/Restart" index="0"]
-text = "Resume
-"
+text = "Resume"

@@ -7,31 +7,32 @@ signal point_scored
 @onready var top: StaticBody2D = $Top
 @onready var bottom: StaticBody2D = $Bottom
 
-var viewport_width : float
-var length : float
 var flip_top : bool
-var flip_bottom : bool 
-var speed : float
+var flip_bottom : bool
+var speed : float = 0.0
+var gap_min : int = 35
+var gap_max : int = 50
 
 func _ready() -> void:
-	viewport_width = get_viewport_rect().size.x
-	length = viewport_width/2
-	randomize()
 	_setup_top()
 	_setup_bottom()
 
+func configure(new_speed : float, difficulty : float) -> void:
+	speed = new_speed
+	gap_min = roundi(lerpf(35.0, 28.0, difficulty))
+	gap_max = roundi(lerpf(50.0, 38.0, difficulty))
 
 func _setup_top() -> void:
-	flip_top = randi_range(0,1)
+	flip_top = randi_range(0, 1) == 1
 	if flip_top:
 		top.scale.x = -1
-	top.position.y = randi_range(-50, -35)
+	top.position.y = randi_range(-gap_max, -gap_min)
 
 func _setup_bottom() -> void:
-	flip_bottom = randi_range(0,1)
+	flip_bottom = randi_range(0, 1) == 1
 	if flip_bottom:
 		bottom.scale.x = -1
-	bottom.position.y = randi_range(35,50)
+	bottom.position.y = randi_range(gap_min, gap_max)
 
 func _process(delta: float) -> void:
 	position.x += speed * delta

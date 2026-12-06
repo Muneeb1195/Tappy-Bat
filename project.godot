@@ -14,14 +14,18 @@ compatibility/default_parent_skeleton_in_mesh_instance_3d=true
 
 [application]
 
-config/name="Flappy Bird (Clone)"
-config/version="0.1"
+config/name="Tappy Bat"
+config/version="1.3"
 run/main_scene="res://Scenes/Level/level.tscn"
 config/features=PackedStringArray("4.7", "GL Compatibility")
 boot_splash/bg_color=Color(0, 0, 0, 1)
 boot_splash/use_filter=false
 boot_splash/image="res://reimagined-large.png"
 config/icon="res://Icon.png"
+
+[audio]
+
+buses/default_bus_layout="uid://dthmsdh4r0cis"
 
 [autoload]
 
@@ -35,13 +39,16 @@ gdscript/warnings/untyped_declaration=1
 gdscript/warnings/inferred_declaration=1
 gdscript/warnings/unsafe_property_access=1
 gdscript/warnings/unsafe_method_access=1
+gdscript/warnings/unsafe_cast=1
+gdscript/warnings/unsafe_call_argument=1
 
 [display]
 
 window/size/viewport_width=540
 window/size/viewport_height=1170
-window/size/mode=4
-window/stretch/mode="viewport"
+window/size/mode=2
+window/stretch/mode="canvas_items"
+window/stretch/aspect="expand"
 window/handheld/orientation=1
 
 [input]

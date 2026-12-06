@@ -1,6 +1,7 @@
-[gd_scene load_steps=4 format=3 uid="uid://b5v85wom1ocfk"]
+[gd_scene load_steps=5 format=3 uid="uid://b5v85wom1ocfk"]
 
 [ext_resource type="Texture2D" uid="uid://ye6k2kqyxuks" path="res://Assets/Ground/Terrain.png" id="1_2swj7"]
+[ext_resource type="Material" path="res://Assets/Shaders/pixel_art_aa.tres" id="2_pxmat"]
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_g1s6f"]
 size = Vector2(280, 20)
@@ -14,9 +15,11 @@ collision_mask = 2
 [node name="ParallaxLayer" type="Parallax2D" parent="."]
 repeat_size = Vector2(270, 0)
 autoscroll = Vector2(-120, 0)
-repeat_times = 3
+repeat_times = 5
 
 [node name="Sprite" type="Sprite2D" parent="ParallaxLayer"]
+texture_filter = 2
+material = ExtResource("2_pxmat")
 texture = ExtResource("1_2swj7")
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="."]

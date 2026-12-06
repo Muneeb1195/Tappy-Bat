@@ -1,12 +1,24 @@
-[gd_scene load_steps=18 format=3 uid="uid://doen183wvacci"]
+[gd_scene load_steps=21 format=3 uid="uid://doen183wvacci"]
 
 [ext_resource type="Script" path="res://Scripts/player.gd" id="1_fhrga"]
 [ext_resource type="Texture2D" uid="uid://xvxy7mjjp0lr" path="res://Assets/Player/Bat.png" id="4_8oqwi"]
 [ext_resource type="Texture2D" uid="uid://bewblwm7e2gnv" path="res://Assets/Player/Fly.png" id="5_2ifts"]
 [ext_resource type="Texture2D" uid="uid://b8n28gwrant76" path="res://Assets/Player/Death.png" id="5_anvgq"]
+[ext_resource type="Material" path="res://Assets/Shaders/pixel_art_aa.tres" id="6_pxmat"]
 
 [sub_resource type="CircleShape2D" id="CircleShape2D_4oow0"]
 radius = 12.0
+
+[sub_resource type="Gradient" id="Gradient_bat_glow"]
+colors = PackedColorArray(1, 0.92, 0.78, 1, 1, 0.92, 0.78, 0)
+
+[sub_resource type="GradientTexture2D" id="GradientTexture2D_bat_glow"]
+gradient = SubResource("Gradient_bat_glow")
+width = 128
+height = 128
+fill = 1
+fill_from = Vector2(0.5, 0.5)
+fill_to = Vector2(0.5, 0)
 
 [sub_resource type="AtlasTexture" id="AtlasTexture_x4rjw"]
 atlas = ExtResource("5_anvgq")
@@ -117,6 +129,8 @@ script = ExtResource("1_fhrga")
 shape = SubResource("CircleShape2D_4oow0")
 
 [node name="PlayerSprite" type="AnimatedSprite2D" parent="."]
+texture_filter = 2
+material = ExtResource("6_pxmat")
 sprite_frames = SubResource("SpriteFrames_o63ab")
 animation = &"Flying"
 autoplay = "Flying"
@@ -128,5 +142,42 @@ one_shot = true
 [node name="JumpTimer" type="Timer" parent="."]
 wait_time = 0.1
 one_shot = true
+
+[node name="BatLight" type="PointLight2D" parent="."]
+color = Color(1, 0.9, 0.75, 1)
+energy = 0.0
+texture = SubResource("GradientTexture2D_bat_glow")
+texture_scale = 1.4
+
+[node name="FlapParticles" type="CPUParticles2D" parent="."]
+position = Vector2(-6, 4)
+emitting = false
+amount = 6
+lifetime = 0.25
+one_shot = true
+explosiveness = 0.9
+direction = Vector2(-1, 0.5)
+spread = 35.0
+gravity = Vector2(0, 80)
+initial_velocity_min = 25.0
+initial_velocity_max = 55.0
+scale_amount_min = 1.5
+scale_amount_max = 3.0
+color = Color(0.95, 0.88, 0.75, 0.75)
+
+[node name="DeathParticles" type="CPUParticles2D" parent="."]
+emitting = false
+amount = 16
+lifetime = 0.3
+one_shot = true
+explosiveness = 1.0
+direction = Vector2(0, -1)
+spread = 180.0
+gravity = Vector2(0, 220)
+initial_velocity_min = 40.0
+initial_velocity_max = 110.0
+scale_amount_min = 2.0
+scale_amount_max = 4.0
+color = Color(0.862745, 0.313726, 0.435294, 1)
 
 [connection signal="timeout" from="JumpTimer" to="." method="_on_jump_timer_timeout"]

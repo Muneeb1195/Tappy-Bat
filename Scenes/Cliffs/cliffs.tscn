@@ -1,8 +1,9 @@
-[gd_scene load_steps=5 format=3 uid="uid://d1g5idqlrejbl"]
+[gd_scene load_steps=6 format=3 uid="uid://d1g5idqlrejbl"]
 
 [ext_resource type="Script" path="res://Scripts/cliffs.gd" id="1_x6kn0"]
 [ext_resource type="Texture2D" uid="uid://bs3455bpaun1x" path="res://Assets/Rocks/Ostacolo_Up.png" id="2_qs73t"]
 [ext_resource type="Texture2D" uid="uid://bjvjp20a8tp22" path="res://Assets/Rocks/Obstacle_Down.png" id="3_hd3al"]
+[ext_resource type="Material" path="res://Assets/Shaders/pixel_art_aa.tres" id="4_pxmat"]
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_y8jrk"]
 size = Vector2(2, 200)
@@ -14,6 +15,8 @@ script = ExtResource("1_x6kn0")
 collision_mask = 2
 
 [node name="Dirt" type="Sprite2D" parent="Top"]
+texture_filter = 2
+material = ExtResource("4_pxmat")
 texture = ExtResource("2_qs73t")
 offset = Vector2(0, -151)
 
@@ -25,6 +28,8 @@ polygon = PackedVector2Array(6, 119.5, 7, 119.5, 36, -191.5, -68, -191.5, -46, -
 collision_mask = 2
 
 [node name="Dirt" type="Sprite2D" parent="Bottom"]
+texture_filter = 2
+material = ExtResource("4_pxmat")
 texture = ExtResource("3_hd3al")
 offset = Vector2(0, 151)
 
