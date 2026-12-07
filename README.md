@@ -1,43 +1,46 @@
 # Tappy Bat
 
-A Flappy Bird inspired game built with Godot 4.7. Tap to guide your bat through narrow gaps between cliffs. The game gets progressively harder as you play — how long can you survive?
+A fast-paced, one-tap pixel-art arcade game built with Godot 4.7. Guide your bat through narrowing cave cliffs as the cavern grows darker and faster — how long can you survive?
 
-[Play on itch.io](https://the1muneeb.itch.io/tappy-bat)
+[Play on itch.io](https://the1muneeb.itch.io/tappy-bat) · [Privacy Policy](https://muneeb1195.github.io/Tappy-Bat/privacy-policy.html)
 
 ## Features
 
-- Simple one-tap gameplay
-- Increasing difficulty with lighting changes
-- High score tracking
-- Pause support
-- Portrait orientation, optimized for mobile
+- **Crisp One-Tap Pixel-Art Gameplay** — Smooth subpixel-antialiased (`pixel_art_aa`) world sprites, parallax cave layers, and responsive touch/keyboard controls.
+- **Progressive Difficulty & Cave Lighting** — Cliff speed, spawn cadence, and gap tightness ramp up with your score while the cave darkens every 10 points and your bat's warm `PointLight2D` glow illuminates the way.
+- **Arcade Juice & Feedback** — Wing-flap and impact `CPUParticles2D` bursts, death camera shake, haptic vibration feedback, and a mid-run `"NEW BEST!"` callout when you beat the top score.
+- **Ranks & Local Leaderboard** — Earn milestone ranks (`BRONZE` 10+, `SILVER` 25+, `GOLD` 50+, `MASTER` 100+) and save your Top 5 high scores locally.
+- **Mobile-First Polish** — Music & SFX volume sliders in the pause menu (persisted locally), automatic pause on backgrounding, Android Back button navigation, virtual keyboard avoidance, safe-area/notch insets, and full-screen aspect-ratio scaling.
 
 ## Platforms
 
-- Android (arm64, arm7, x86, x86_64)
-- Linux
-- Web
+- **Android** (`arm64-v8a` APK, `armeabi-v7a` APK, and Google Play `.aab`)
+- **Linux**
+- **Web**
 
 ## Building from Source
 
 ### Requirements
 
-- [Godot 4.7](https://godotengine.org/download) (GL Compatibility renderer)
-- For Android builds: Android SDK/NDK and Java 17
+- [Godot 4.7.2](https://godotengine.org/download) (GL Compatibility renderer)
+- For Android builds: Android SDK/NDK (`ndk;28.1.13356709`) and Java 17
 
 ### Export
 
-1. Clone the repository
-2. Open the project in Godot 4.7
-3. Use **Project > Export** to configure your target platform
-4. Build and run
+1. Clone the repository.
+2. Open the project in Godot 4.7.2.
+3. Use **Project > Export** to configure your target platform (`Android-arm64-v8a`, `Android-armeabi-v7a`, `Android-AAB`, `Web`, or `Linux`).
+4. Build and run.
 
-### GitHub Actions
+### GitHub Actions & Slim Custom Engine Build
 
-Pushing a version tag (e.g. `v1.1`) triggers an automated Android build and creates a GitHub Release with the signed APK.
+Pushing a version tag (e.g. `v1.3.2`) triggers [android_build.yml](.github/workflows/android_build.yml):
+
+1. **`build-templates` (cached):** Compiles slim 2D-only Godot `4.7.2-stable` Android release templates using [build/custom.py](build/custom.py), stripping 3D, Vulkan, Navigation, OpenXR, Multiplayer, Video, and unused modules (`optimize="size"`, `lto="full"`).
+2. **`release`:** Exports and signs `arm64-v8a` APK, `armeabi-v7a` APK, and the Google Play `Android-AAB` (`.aab`), then publishes them to GitHub Releases.
 
 ```bash
-git tag v1.1
+git tag v1.3.2
 git push origin main --tags
 ```
 
@@ -45,17 +48,20 @@ git push origin main --tags
 
 ```
 Tappy-Bat/
-├── Assets/          # Sprites, fonts, UI textures
+├── Assets/          # Sprites, fonts, shaders, themes, music & SFX
 ├── Globals/         # Autoloaded singletons (GameManager, Audio, Fade)
-├── Scenes/
-│   ├── Level/       # Main gameplay scene
-│   ├── Player/      # Bat character
-│   ├── Cliffs/      # Obstacle pairs
-│   └── UI/          # Menus, pause, lose screen, high scores
-├── Scripts/         # All GDScript files
+├── Scenes/          # Level, Player, Cliffs, Background, Ground, UI screens
+├── Scripts/         # Strictly-typed GDScript files
+├── build/           # Slim 2D-only SCons build configuration (custom.py)
+├── docs/            # GitHub Pages landing page & Privacy Policy
+├── store/           # Google Play Store copy & visual assets
 ├── project.godot    # Godot project configuration
 └── export_presets.cfg
 ```
+
+## Privacy
+
+Tappy Bat runs **100% offline** with **no ads, no analytics, and no data collection**. High scores and audio volume preferences are stored locally on your device only. Read the full [Privacy Policy](https://muneeb1195.github.io/Tappy-Bat/privacy-policy.html).
 
 ## Credits
 
