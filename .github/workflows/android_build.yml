@@ -60,8 +60,8 @@ jobs:
         run: |
           cp build/custom.py godot-src/custom.py
           cd godot-src
-          scons -j$(nproc) platform=android target=template_release arch=arm64 generate_apk=no
-          scons -j$(nproc) platform=android target=template_release arch=arm32 generate_apk=no
+          scons -j$(nproc) platform=android target=template_release arch=arm64 generate_android_binaries=no
+          scons -j$(nproc) platform=android target=template_release arch=arm32 generate_android_binaries=no
           cd platform/android/java
           ./gradlew generateGodotTemplates
           cd ../../..
