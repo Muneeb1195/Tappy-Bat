@@ -102,11 +102,19 @@ jobs:
           if ref.startswith("refs/tags/v"):
               new_ver = ref[len("refs/tags/v"):]
           else:
-              parts = [int(x) for x in cur_ver.split(".")]
-              while len(parts) < 3:
-                  parts.append(0)
-              parts[2] += 1
-              new_ver = f"{parts[0]}.{parts[1]}.{parts[2]}"
+              def parse_ver(v: str) -> tuple[int, int, int]:
+                  ps = [int(x) for x in re.findall(r'\d+', v)[:3]]
+                  while len(ps) < 3:
+                      ps.append(0)
+                  return (ps[0], ps[1], ps[2])
+
+              candidates = [parse_ver(cur_ver)]
+              tags_out = subprocess.check_output(["git", "tag", "--list", "v*"], text=True).strip()
+              for t in tags_out.splitlines():
+                  if re.match(r'^v\d+\.\d+(\.\d+)?$', t.strip()):
+                      candidates.append(parse_ver(t.strip()[1:]))
+              best = max(candidates)
+              new_ver = f"{best[0]}.{best[1]}.{best[2] + 1}"
 
           with open("export_presets.cfg", "r", encoding="utf-8") as f:
               ep = f.read()
@@ -223,7 +231,7 @@ jobs:
         if: always()
         run: rm -f release.keystore
 
-      - name: Commit Bumped Version to main
+      - name: Commit Bumped Version & Tag to main
         if: "!startsWith(github.ref, 'refs/tags/')"
         run: |
           git config user.name "github-actions[bot]"
@@ -231,7 +239,8 @@ jobs:
           git add project.godot export_presets.cfg README.md store/play-store/listing.md
           if ! git diff --cached --quiet; then
             git commit -m "chore(release): bump version to ${{ steps.ver.outputs.VERSION }} [skip ci]"
-            git push origin HEAD:main
+            git tag -f "${{ steps.ver.outputs.VERSION }}"
+            git push origin HEAD:main "${{ steps.ver.outputs.VERSION }}"
           fi
 
       - name: Create GitHub Release
