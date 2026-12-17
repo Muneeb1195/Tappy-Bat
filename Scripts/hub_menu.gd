@@ -6,40 +6,20 @@ class_name HubMenu
 @onready var header_label : Label = %HeaderLabel
 @onready var missions_tab : TextureButton = %MissionsTab
 @onready var skins_tab : TextureButton = %SkinsTab
-@onready var audio_tab : TextureButton = %AudioTab
 @onready var missions_scroll : ScrollContainer = %MissionsScroll
 @onready var missions_panel : VBoxContainer = %MissionsPanel
 @onready var skins_scroll : ScrollContainer = %SkinsScroll
 @onready var skins_panel : VBoxContainer = %SkinsPanel
-@onready var audio_panel : VBoxContainer = %AudioPanel
-@onready var music_slider : HSlider = %HubMusicSlider
-@onready var sfx_slider : HSlider = %HubSfxSlider
-@onready var next_track_button : TextureButton = %NextTrackButton
-@onready var haptics_button : TextureButton = %HapticsButton
-@onready var haptics_label : Label = $TextureRect/MarginContainer/ContentVBox/AudioPanel/AudioButtonsRow/HapticsButton/Label
 
 var _active_tab : int = 0
 
 func _ready() -> void:
 	missions_tab.pressed.connect(_select_tab.bind(0))
 	skins_tab.pressed.connect(_select_tab.bind(1))
-	audio_tab.pressed.connect(_select_tab.bind(2))
-
-	music_slider.value_changed.connect(_on_music_changed)
-	sfx_slider.value_changed.connect(_on_sfx_changed)
-	music_slider.drag_ended.connect(_on_slider_drag_ended)
-	sfx_slider.drag_ended.connect(_on_slider_drag_ended)
-	music_slider.focus_exited.connect(_on_slider_focus_exited)
-	sfx_slider.focus_exited.connect(_on_slider_focus_exited)
-	next_track_button.pressed.connect(_on_next_track_pressed)
-	haptics_button.pressed.connect(_on_haptics_pressed)
 	refresh()
 
 func refresh() -> void:
 	header_label.text = "STREAK: %dd | FIREFLIES: %d" % [GameManager.streak_days, GameManager.fireflies]
-	music_slider.set_value_no_signal(Audio.get_bus_volume_linear(&"Music"))
-	sfx_slider.set_value_no_signal(Audio.get_bus_volume_linear(&"SFX"))
-	haptics_label.text = "Vibe: ON" if Audio.haptics_enabled else "Vibe: OFF"
 	_rebuild_missions()
 	_rebuild_skins()
 	_apply_tab_visibility()
@@ -52,10 +32,8 @@ func _select_tab(idx : int) -> void:
 func _apply_tab_visibility() -> void:
 	missions_scroll.visible = (_active_tab == 0)
 	skins_scroll.visible = (_active_tab == 1)
-	audio_panel.visible = (_active_tab == 2)
 	missions_tab.modulate = Color(1.0, 0.9, 0.65, 1.0) if _active_tab == 0 else Color(0.8, 0.8, 0.8, 1.0)
 	skins_tab.modulate = Color(1.0, 0.9, 0.65, 1.0) if _active_tab == 1 else Color(0.8, 0.8, 0.8, 1.0)
-	audio_tab.modulate = Color(1.0, 0.9, 0.65, 1.0) if _active_tab == 2 else Color(0.8, 0.8, 0.8, 1.0)
 
 func _rebuild_missions() -> void:
 	for child : Node in missions_panel.get_children():
@@ -169,27 +147,3 @@ func _on_skin_button_pressed(skin_id : String) -> void:
 		refresh()
 	else:
 		Audio.play_tap()
-
-func _on_music_changed(value : float) -> void:
-	Audio.set_bus_volume_linear(&"Music", value)
-
-func _on_sfx_changed(value : float) -> void:
-	Audio.set_bus_volume_linear(&"SFX", value)
-
-func _on_slider_drag_ended(_changed : bool) -> void:
-	Audio.save_audio_settings()
-
-func _on_slider_focus_exited() -> void:
-	Audio.save_audio_settings()
-
-func _on_next_track_pressed() -> void:
-	Audio.play_tap()
-	Audio.skip_to_next_track()
-
-func _on_haptics_pressed() -> void:
-	Audio.haptics_enabled = not Audio.haptics_enabled
-	Audio.save_audio_settings()
-	Audio.play_tap()
-	if Audio.haptics_enabled:
-		Audio.vibrate(20, 0.4)
-	haptics_label.text = "Vibe: ON" if Audio.haptics_enabled else "Vibe: OFF"

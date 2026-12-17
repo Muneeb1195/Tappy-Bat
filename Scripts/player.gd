@@ -267,6 +267,17 @@ func _handle_debug_key(keycode : Key) -> void:
 		KEY_F5:
 			grant_shield()
 			ui.in_game_ui.show_toast("DEBUG: SHIELD GRANTED")
+		KEY_F6:
+			Ads.debug_simulate_interstitial()
+		KEY_F7:
+			Ads.debug_simulate_rewarded()
+			var earned : bool = await Ads.rewarded_closed
+			if earned:
+				GameManager.fireflies += 10
+				GameManager.fireflies_changed.emit(GameManager.fireflies)
+				ui.in_game_ui.show_toast("DEBUG AD: +10 FIREFLIES!")
+			else:
+				ui.in_game_ui.show_toast("DEBUG AD: SKIPPED")
 
 func pulse_light() -> void:
 	if _pulse_tween != null and _pulse_tween.is_valid():

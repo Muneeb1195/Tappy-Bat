@@ -28,6 +28,7 @@ buses/default_bus_layout="uid://dthmsdh4r0cis"
 GameManager="*res://Globals/GameManager/game_manager.tscn"
 _fade_to="*res://Globals/fade.tscn"
 Audio="*res://Globals/Audio_Manager/audio_manager.tscn"
+Ads="*res://Globals/Ad_Manager/ad_manager.tscn"
 
 [debug]
 

@@ -88,14 +88,14 @@ func spawn_cliffs() -> void:
 	if _current_up_tex != null or _current_down_tex != null:
 		cliffs.set_rock_textures(_current_up_tex, _current_down_tex)
 
-	if level.points >= 15 and not level.player_has_shield() and randf() < 0.03:
+	if level.points >= 20 and not level.player_has_shield() and randf() < 0.015:
 		var shield : ShieldOrb = SHIELD_SCENE.instantiate()
 		var sy_range : float = 10.0 if amp > 0.0 else 16.0
 		shield.position = Vector2(spawn_x + randf_range(-4.0, 12.0), spawn_y + randf_range(-sy_range, sy_range))
 		shield.configure(current_speed)
 		shield.collected.connect(level._on_shield_collected)
 		add_child(shield)
-	elif randf() < 0.20:
+	elif randf() < 0.12:
 		var firefly : Firefly = FIREFLY_SCENE.instantiate()
 		var fy_range : float = 10.0 if amp > 0.0 else 18.0
 		firefly.position = Vector2(spawn_x + randf_range(-4.0, 14.0), spawn_y + randf_range(-fy_range, fy_range))

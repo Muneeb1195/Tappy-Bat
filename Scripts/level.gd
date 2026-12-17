@@ -156,11 +156,15 @@ func _crossfade_layer(parallax : Parallax2D, base_sprite : Sprite2D, new_tex : T
 	if parallax == null or base_sprite == null or new_tex == null or base_sprite.texture == new_tex:
 		return
 	var prev_tw : Variant = _layer_tweens.get(parallax)
-	if prev_tw is Tween and (prev_tw as Tween).is_valid():
-		(prev_tw as Tween).kill()
+	if prev_tw is Tween:
+		var tw : Tween = prev_tw
+		if tw.is_valid():
+			tw.kill()
 	var prev_ov : Variant = _layer_overlays.get(parallax)
-	if prev_ov is Sprite2D and is_instance_valid(prev_ov as Sprite2D):
-		(prev_ov as Sprite2D).queue_free()
+	if prev_ov is Sprite2D:
+		var ov : Sprite2D = prev_ov
+		if is_instance_valid(ov):
+			ov.queue_free()
 
 	var old_overlay : Sprite2D = Sprite2D.new()
 	old_overlay.texture = base_sprite.texture
