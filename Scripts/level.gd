@@ -93,6 +93,9 @@ var _beat_best_this_run : bool = false
 var _run_fireflies : int = 0
 var _current_biome_tier : int = 0
 var _clean_streak : int = 0
+var _last_light_step : int = 0
+var _layer_overlays : Dictionary = {}
+var _layer_tweens : Dictionary = {}
 
 var _points : int = 0
 var points : int:
@@ -109,11 +112,13 @@ var points : int:
 		if not _beat_best_this_run and _points > _initial_best_score:
 			_beat_best_this_run = true
 			ui.in_game_ui.show_new_best()
-		if _points > 0 and _points % 10 == 0:
+		var light_step : int = floori(float(_points) / 10.0)
+		if light_step > _last_light_step:
+			_last_light_step = light_step
 			Audio.play_milestone()
 			if is_instance_valid(player):
 				player.emit_sonar_pulse(true)
-			var target_energy : float = minf(floorf(float(_points) / 10.0) * 0.06, 0.62)
+			var target_energy : float = minf(float(light_step) * 0.06, 0.62)
 			if _light_tween != null and _light_tween.is_valid():
 				_light_tween.kill()
 			_light_tween = create_tween().set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_OUT)
@@ -122,7 +127,7 @@ var points : int:
 				_light_tween.parallel().tween_property(player.bat_light, "energy", minf(target_energy * 1.15, 0.78), 0.5)
 		elif _points > 0 and _points % 5 == 0 and is_instance_valid(player):
 			player.emit_sonar_pulse(false)
-		if _points > 0 and _points % 20 == 0:
+		if _points > 0:
 			_update_biome_tint(_points)
 
 func _ready() -> void:
@@ -150,6 +155,13 @@ func _apply_biome_particles(b : Dictionary) -> void:
 func _crossfade_layer(parallax : Parallax2D, base_sprite : Sprite2D, new_tex : Texture2D, duration : float) -> void:
 	if parallax == null or base_sprite == null or new_tex == null or base_sprite.texture == new_tex:
 		return
+	var prev_tw : Variant = _layer_tweens.get(parallax)
+	if prev_tw is Tween and (prev_tw as Tween).is_valid():
+		(prev_tw as Tween).kill()
+	var prev_ov : Variant = _layer_overlays.get(parallax)
+	if prev_ov is Sprite2D and is_instance_valid(prev_ov as Sprite2D):
+		(prev_ov as Sprite2D).queue_free()
+
 	var old_overlay : Sprite2D = Sprite2D.new()
 	old_overlay.texture = base_sprite.texture
 	old_overlay.texture_filter = base_sprite.texture_filter
@@ -160,9 +172,17 @@ func _crossfade_layer(parallax : Parallax2D, base_sprite : Sprite2D, new_tex : T
 	old_overlay.z_index = base_sprite.z_index
 	parallax.add_child(old_overlay)
 	base_sprite.texture = new_tex
+	_layer_overlays[parallax] = old_overlay
+
 	var fade_tw : Tween = create_tween().set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
+	_layer_tweens[parallax] = fade_tw
 	fade_tw.tween_property(old_overlay, "modulate:a", 0.0, duration)
-	fade_tw.tween_callback(old_overlay.queue_free)
+	fade_tw.tween_callback(func() -> void:
+		if is_instance_valid(old_overlay):
+			old_overlay.queue_free()
+		if _layer_overlays.get(parallax) == old_overlay:
+			_layer_overlays.erase(parallax)
+	)
 
 func _get_tex(d : Dictionary, key : String) -> Texture2D:
 	var val : Variant = d.get(key)
