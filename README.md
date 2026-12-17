@@ -26,7 +26,7 @@ A fast-paced, one-tap pixel-art arcade game built with Godot 4.8. Guide your bat
 ### Requirements
 
 - [Godot 4.8](https://godotengine.org/download) (GL Compatibility renderer)
-- For Android builds: Android SDK/NDK (`ndk;28.1.13356709`) and Java 17
+- For Android builds: Android SDK/NDK (`ndk;29.0.14206865`) and Java 17
 
 ### Export
 
