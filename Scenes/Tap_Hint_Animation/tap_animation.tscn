@@ -1,4 +1,4 @@
-[gd_scene load_steps=6 format=3 uid="uid://d0jvi0clflv0g"]
+[gd_scene format=3 uid="uid://d0jvi0clflv0g"]
 
 [ext_resource type="Texture2D" uid="uid://dsp4eopvimhko" path="res://Assets/UI/tapRight.png" id="1_7xksc"]
 [ext_resource type="Texture2D" uid="uid://o8hleohwfsds" path="res://Assets/UI/tapLeft.png" id="2_ass4p"]
@@ -22,22 +22,22 @@ animations = [{
 "speed": 8.0
 }]
 
-[node name="TapAnimation" type="Node2D"]
+[node name="TapAnimation" type="Node2D" unique_id=1298678010]
 visible = false
 
-[node name="TapRight" type="Sprite2D" parent="."]
-scale = Vector2(0.2, 0.2)
+[node name="TapRight" type="Sprite2D" parent="." unique_id=12011911]
+texture_filter = 1
 texture = ExtResource("1_7xksc")
-offset = Vector2(-120, 2)
+offset = Vector2(-28, 0)
 
-[node name="TapLeft" type="Sprite2D" parent="."]
-scale = Vector2(0.2, 0.2)
+[node name="TapLeft" type="Sprite2D" parent="." unique_id=73910389]
+texture_filter = 1
 texture = ExtResource("2_ass4p")
-offset = Vector2(120, 2)
+offset = Vector2(28, 0)
 
-[node name="Tap" type="AnimatedSprite2D" parent="."]
-scale = Vector2(0.2, 0.2)
+[node name="Tap" type="AnimatedSprite2D" parent="." unique_id=654935873]
+texture_filter = 1
+scale = Vector2(0.75, 0.75)
 sprite_frames = SubResource("SpriteFrames_h5vq1")
 autoplay = "default"
-frame_progress = 0.482547
-offset = Vector2(190, 0)
+offset = Vector2(44, 12)

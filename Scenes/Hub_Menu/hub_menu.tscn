@@ -1,0 +1,281 @@
+[gd_scene load_steps=10 format=3]
+
+[ext_resource type="PackedScene" uid="uid://ddoae0mori3pk" path="res://Scenes/Options_Menu/options_menu.tscn" id="1_base"]
+[ext_resource type="Script" path="res://Scripts/hub_menu.gd" id="2_hub"]
+[ext_resource type="FontFile" uid="uid://dnic8o2f6k5lt" path="res://Assets/Fonts/Kenney Blocks.ttf" id="3_font"]
+[ext_resource type="Texture2D" uid="uid://dtsspwscwogj" path="res://Assets/UI/Rectangle.png" id="4_rectn"]
+[ext_resource type="Texture2D" uid="uid://blitexo0onxhx" path="res://Assets/UI/Rectangle_pressed.png" id="5_rectp"]
+[ext_resource type="Texture2D" uid="uid://bvybv4h83wfrf" path="res://Assets/UI/Rectangle_hover.png" id="6_recth"]
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_pill_normal"]
+atlas = ExtResource("4_rectn")
+region = Rect2(0, 8, 32, 17)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_pill_pressed"]
+atlas = ExtResource("5_rectp")
+region = Rect2(0, 8, 32, 17)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_pill_hover"]
+atlas = ExtResource("6_recth")
+region = Rect2(0, 8, 32, 17)
+
+[node name="HubMenu" instance=ExtResource("1_base")]
+script = ExtResource("2_hub")
+
+[node name="TextureRect" parent="." index="0"]
+custom_minimum_size = Vector2(448, 448)
+offset_left = -224.0
+offset_top = -224.0
+offset_right = 224.0
+offset_bottom = 224.0
+
+[node name="MarginContainer" parent="TextureRect" index="0"]
+theme_override_constants/margin_left = 42
+theme_override_constants/margin_top = 64
+theme_override_constants/margin_right = 42
+theme_override_constants/margin_bottom = 64
+
+[node name="ContentVBox" type="VBoxContainer" parent="TextureRect/MarginContainer" index="0"]
+layout_mode = 2
+size_flags_vertical = 0
+theme_override_constants/separation = 6
+
+[node name="HeaderLabel" type="Label" parent="TextureRect/MarginContainer/ContentVBox" index="0"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_colors/font_color = Color(0.968627, 0.843137, 0.592157, 1)
+theme_override_fonts/font = ExtResource("3_font")
+theme_override_font_sizes/font_size = 20
+text = "STREAK: 1d | FIREFLIES: 0"
+horizontal_alignment = 1
+
+[node name="TabRow" type="HBoxContainer" parent="TextureRect/MarginContainer/ContentVBox" index="1"]
+layout_mode = 2
+theme_override_constants/separation = 10
+alignment = 1
+
+[node name="MissionsTab" type="TextureButton" parent="TextureRect/MarginContainer/ContentVBox/TabRow" index="0"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(96, 51)
+layout_mode = 2
+texture_normal = SubResource("AtlasTexture_pill_normal")
+texture_pressed = SubResource("AtlasTexture_pill_pressed")
+texture_hover = SubResource("AtlasTexture_pill_hover")
+ignore_texture_size = true
+stretch_mode = 5
+
+[node name="Label" type="Label" parent="TextureRect/MarginContainer/ContentVBox/TabRow/MissionsTab" index="0"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+theme_override_font_sizes/font_size = 26
+text = "Daily"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="SkinsTab" type="TextureButton" parent="TextureRect/MarginContainer/ContentVBox/TabRow" index="1"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(96, 51)
+layout_mode = 2
+texture_normal = SubResource("AtlasTexture_pill_normal")
+texture_pressed = SubResource("AtlasTexture_pill_pressed")
+texture_hover = SubResource("AtlasTexture_pill_hover")
+ignore_texture_size = true
+stretch_mode = 5
+
+[node name="Label" type="Label" parent="TextureRect/MarginContainer/ContentVBox/TabRow/SkinsTab" index="0"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+theme_override_font_sizes/font_size = 26
+text = "Skins"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="AudioTab" type="TextureButton" parent="TextureRect/MarginContainer/ContentVBox/TabRow" index="2"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(96, 51)
+layout_mode = 2
+texture_normal = SubResource("AtlasTexture_pill_normal")
+texture_pressed = SubResource("AtlasTexture_pill_pressed")
+texture_hover = SubResource("AtlasTexture_pill_hover")
+ignore_texture_size = true
+stretch_mode = 5
+
+[node name="Label" type="Label" parent="TextureRect/MarginContainer/ContentVBox/TabRow/AudioTab" index="0"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+theme_override_font_sizes/font_size = 26
+text = "Audio"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="MissionsScroll" type="ScrollContainer" parent="TextureRect/MarginContainer/ContentVBox" index="2"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 175)
+layout_mode = 2
+clip_contents = true
+horizontal_scroll_mode = 0
+
+[node name="MissionsPanel" type="VBoxContainer" parent="TextureRect/MarginContainer/ContentVBox/MissionsScroll" index="0"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_constants/separation = 8
+
+[node name="SkinsScroll" type="ScrollContainer" parent="TextureRect/MarginContainer/ContentVBox" index="3"]
+unique_name_in_owner = true
+visible = false
+custom_minimum_size = Vector2(0, 175)
+layout_mode = 2
+clip_contents = true
+horizontal_scroll_mode = 0
+
+[node name="SkinsPanel" type="VBoxContainer" parent="TextureRect/MarginContainer/ContentVBox/SkinsScroll" index="0"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_constants/separation = 6
+
+[node name="AudioPanel" type="VBoxContainer" parent="TextureRect/MarginContainer/ContentVBox" index="4"]
+unique_name_in_owner = true
+visible = false
+custom_minimum_size = Vector2(0, 175)
+layout_mode = 2
+theme_override_constants/separation = 10
+alignment = 1
+
+[node name="MusicRow" type="HBoxContainer" parent="TextureRect/MarginContainer/ContentVBox/AudioPanel" index="0"]
+layout_mode = 2
+theme_override_constants/separation = 12
+alignment = 1
+
+[node name="Label" type="Label" parent="TextureRect/MarginContainer/ContentVBox/AudioPanel/MusicRow" index="0"]
+custom_minimum_size = Vector2(76, 0)
+layout_mode = 2
+theme_override_font_sizes/font_size = 28
+text = "Music"
+
+[node name="HubMusicSlider" type="HSlider" parent="TextureRect/MarginContainer/ContentVBox/AudioPanel/MusicRow" index="1"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(180, 28)
+layout_mode = 2
+size_flags_vertical = 4
+max_value = 1.0
+step = 0.05
+value = 1.0
+
+[node name="SfxRow" type="HBoxContainer" parent="TextureRect/MarginContainer/ContentVBox/AudioPanel" index="1"]
+layout_mode = 2
+theme_override_constants/separation = 12
+alignment = 1
+
+[node name="Label" type="Label" parent="TextureRect/MarginContainer/ContentVBox/AudioPanel/SfxRow" index="0"]
+custom_minimum_size = Vector2(76, 0)
+layout_mode = 2
+theme_override_font_sizes/font_size = 28
+text = "SFX"
+
+[node name="HubSfxSlider" type="HSlider" parent="TextureRect/MarginContainer/ContentVBox/AudioPanel/SfxRow" index="1"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(180, 28)
+layout_mode = 2
+size_flags_vertical = 4
+max_value = 1.0
+step = 0.05
+value = 1.0
+
+[node name="AudioButtonsRow" type="HBoxContainer" parent="TextureRect/MarginContainer/ContentVBox/AudioPanel" index="2"]
+layout_mode = 2
+theme_override_constants/separation = 12
+alignment = 1
+
+[node name="NextTrackButton" type="TextureButton" parent="TextureRect/MarginContainer/ContentVBox/AudioPanel/AudioButtonsRow" index="0"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(128, 68)
+layout_mode = 2
+texture_normal = SubResource("AtlasTexture_pill_normal")
+texture_pressed = SubResource("AtlasTexture_pill_pressed")
+texture_hover = SubResource("AtlasTexture_pill_hover")
+ignore_texture_size = true
+stretch_mode = 5
+
+[node name="Label" type="Label" parent="TextureRect/MarginContainer/ContentVBox/AudioPanel/AudioButtonsRow/NextTrackButton" index="0"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+theme_override_font_sizes/font_size = 26
+text = "Next Track"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="HapticsButton" type="TextureButton" parent="TextureRect/MarginContainer/ContentVBox/AudioPanel/AudioButtonsRow" index="1"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(96, 51)
+layout_mode = 2
+size_flags_vertical = 4
+texture_normal = SubResource("AtlasTexture_pill_normal")
+texture_pressed = SubResource("AtlasTexture_pill_pressed")
+texture_hover = SubResource("AtlasTexture_pill_hover")
+ignore_texture_size = true
+stretch_mode = 5
+
+[node name="Label" type="Label" parent="TextureRect/MarginContainer/ContentVBox/AudioPanel/AudioButtonsRow/HapticsButton" index="0"]
+unique_name_in_owner = true
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+theme_override_font_sizes/font_size = 26
+text = "Vibe: ON"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="HBoxContainer" parent="TextureRect/MarginContainer" index="1"]
+size_flags_horizontal = 3
+alignment = 2
+
+[node name="ExitButton" parent="TextureRect/MarginContainer/HBoxContainer" index="0"]
+custom_minimum_size = Vector2(96, 51)
+size_flags_horizontal = 10
+texture_normal = SubResource("AtlasTexture_pill_normal")
+texture_pressed = SubResource("AtlasTexture_pill_pressed")
+texture_hover = SubResource("AtlasTexture_pill_hover")
+ignore_texture_size = true
+stretch_mode = 5
+
+[node name="Label" parent="TextureRect/MarginContainer/HBoxContainer/ExitButton" index="0"]
+anchors_preset = 15
+anchor_left = 0.0
+anchor_top = 0.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = 0.0
+offset_top = 0.0
+offset_right = 0.0
+offset_bottom = 0.0
+theme_override_font_sizes/font_size = 26
+text = "Back"
+
+[node name="MainMenu" parent="TextureRect/MarginContainer/HBoxContainer" index="1"]
+visible = false
+disabled = true
+
+[node name="Restart" parent="TextureRect/MarginContainer/HBoxContainer" index="2"]
+visible = false
+disabled = true

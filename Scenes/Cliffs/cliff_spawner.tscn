@@ -1,9 +1,9 @@
-[gd_scene load_steps=2 format=3 uid="uid://dqsaotn8utc6f"]
+[gd_scene format=3 uid="uid://dqsaotn8utc6f"]
 
-[ext_resource type="Script" path="res://Scripts/cliff_spawner.gd" id="1_b3ny0"]
+[ext_resource type="Script" uid="uid://dmnqy7nddfmk3" path="res://Scripts/cliff_spawner.gd" id="1_b3ny0"]
 
-[node name="CliffSpawner" type="Node2D"]
+[node name="CliffSpawner" type="Node2D" unique_id=602689360]
 script = ExtResource("1_b3ny0")
 cliff_speed = -120.0
 
-[node name="SpawnTimer" type="Timer" parent="."]
+[node name="SpawnTimer" type="Timer" parent="." unique_id=1278189053]

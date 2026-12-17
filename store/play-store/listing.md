@@ -20,25 +20,22 @@ Tap to flap, thread the gap, and stay airborne as the cave pushes back. Every po
 
 FEATURES
 • Pure One-Tap Arcade Controls: Instant, responsive tapping with crisp pixel-art visuals and haptic feedback.
-• Dynamic Cave Lighting: Watch the cavern darken every 10 points as your bat's glow illuminates the cliffs.
-• Progressive Challenge: Cliff speed and gap tightness ramp up smoothly as your score climbs.
-• Mid-Run "NEW BEST!" Callouts: Beat the #1 high score live during your run for an instant celebration.
-• Milestone Ranks: Climb from BRONZE (10+) and SILVER (25+) to GOLD (50+) and MASTER (100+).
-• Local Top 5 Leaderboard: Save your initials on qualifying runs and compete against your best scores.
-• Pause & Audio Controls: Adjust Music and SFX volume anytime right from the pause menu.
+• 6 Dynamic Cave Biomes: Crossfade through Dusk Cavern, Amethyst Grotto, Bioluminescent Hollow, Crimson Abyss, Frozen Cavern, and Golden Catacombs every 20 points.
+• Daily Streaks, Missions, Fireflies & 9 Bat Skins: Collect glowing Fireflies, complete daily missions, unlock 15 badges, and customize your bat with 9 pixel-art skins.
+• Warm Dark Cave Audio: Soft low-pass SFX and 7 ambient cave tracks.
+• Milestone Ranks & Local Top 5 Leaderboard: Climb from BRONZE (10+) and SILVER (25+) to GOLD (50+) and MASTER (100+).
 • 100% Offline & Ad-Free: No ads, no in-app purchases, no internet required, and zero data collection.
 
 How far can you fly before the cave catches you?
 ```
 
-### Release Notes — `v1.3.2` (max 500 chars)
+### Release Notes — `v1.4.0` (max 500 chars)
 ```text
-v1.3.2
-• Crisp subpixel-antialiased pixel art across all moving cliffs, bat, and cave layers.
-• Progressive speed, spawn cadence, and gap scaling as your score increases.
-• Dynamic cave darkening with warm bat glow, flap/death particles, camera shake, and haptics.
-• Mid-run "NEW BEST!" callout, milestone Ranks (Bronze/Silver/Gold/Master), and Top 5 leaderboard.
-• Music & SFX volume sliders in the pause menu, safe-area support, and full-screen aspect scaling.
+v1.4.0
+• 6 dynamic pixel-art cave biomes with smooth crossfades & moving cliffs past score 20.
+• 9 pixel-art bat skins, glowing Firefly collectibles, daily streaks, 3 daily missions, and 15 badges.
+• Warm, zero-latency SFX and 7 dark cave ambient music tracks.
+• 1-tap quick restart, haptics toggle, custom pixel-art UI, and smoother flight physics.
 ```
 
 ---

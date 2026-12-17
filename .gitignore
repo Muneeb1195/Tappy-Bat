@@ -1,5 +1,13 @@
 # Godot 4+ specific ignores
 .godot/
 /android/
+builds/
+*.apk
+*.aab
 release.keystore
 keystore_passwords.txt
+store/**/*.import
+.agents/
+.opencode/
+.serena/
+*.pxo

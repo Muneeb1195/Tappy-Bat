@@ -11,10 +11,11 @@ var get_input : bool = false
 @onready var pause_menu: PauseMenu = $Control/MarginContainer/PauseMenu
 @onready var in_game_ui: InGameUI = $Control/MarginContainer/InGameUI
 @onready var high_score: HighScores = $Control/MarginContainer/HighScore
+@onready var hub_menu: HubMenu = $Control/MarginContainer/HubMenu
 @onready var points: Label = in_game_ui.points
 @onready var game_manager : GM = GameManager
 
-@onready var menus : Array[Control] = [main_menu, lose_screen, pause_menu, in_game_ui, high_score]
+@onready var menus : Array[Control] = [main_menu, lose_screen, pause_menu, in_game_ui, high_score, hub_menu]
 
 var _points_tween : Tween
 var _menu_tween : Tween
@@ -23,31 +24,46 @@ func _ready() -> void:
 	get_tree().quit_on_go_back = false
 	_apply_safe_area()
 	get_viewport().size_changed.connect(_apply_safe_area)
-	_tween_menu(main_menu)
-	
+	if game_manager.auto_start_run:
+		game_manager.auto_start_run = false
+		_tween_menu(in_game_ui)
+	else:
+		_tween_menu(main_menu)
+
 	# main menu buttons
 	main_menu.play.pressed.connect(_display_in_game_ui)
+	main_menu.hub.pressed.connect(_display_hub_menu)
 	main_menu.high_scores.pressed.connect(_display_high_scores)
 	main_menu.exit.pressed.connect(_fade_to._quit_game)
-	
-	#high Score button
+
+	# hub menu button
+	hub_menu.back_button.pressed.connect(_display_main_menu)
+
+	# high score button
 	high_score.back_button.pressed.connect(_display_main_menu)
-	
+
 	# in game ui buttons
 	in_game_ui.pause.pressed.connect(_display_pause_menu)
-	
+
 	# pause menu buttons
 	pause_menu.resume.pressed.connect(_display_in_game_ui)
 	pause_menu.exit_button.pressed.connect(_fade_to._quit_game)
-	pause_menu.main_menu.pressed.connect(_on_restart_pressed)
-	
+	pause_menu.main_menu.pressed.connect(_on_home_pressed)
+
 	# lose screen buttons
 	lose_screen.exit_button.pressed.connect(_fade_to._quit_game)
-	lose_screen.restart.pressed.connect(_on_restart_pressed)
+	lose_screen.home_button.pressed.connect(_on_home_pressed)
+	lose_screen.restart.pressed.connect(_on_quick_restart_pressed)
 
 func _display_main_menu() -> void:
 	Audio.play_tap()
+	main_menu.refresh_status()
 	_tween_menu(main_menu)
+
+func _display_hub_menu() -> void:
+	Audio.play_tap()
+	hub_menu.refresh()
+	_tween_menu(hub_menu)
 
 func _display_high_scores() -> void:
 	Audio.play_tap()
@@ -55,17 +71,33 @@ func _display_high_scores() -> void:
 	_tween_menu(high_score)
 
 func _display_in_game_ui() -> void:
-	Audio.play_tap()
+	if pause_menu.visible:
+		Audio.play_pause(false)
+		if is_instance_valid(level) and is_instance_valid(level.player):
+			level.player.apply_unpause_grace()
+	else:
+		Audio.play_tap()
 	_tween_menu(in_game_ui)
 
 func _display_pause_menu() -> void:
-	Audio.play_tap()
+	Audio.play_pause(true)
+	pause_menu.refresh_sliders()
 	_tween_menu(pause_menu)
 
 func _display_lose_screen() -> void:
-	Audio.game_over.play()
-	lose_screen.prepare_for_score(level.points)
+	Audio.play_game_over()
+	lose_screen.prepare_for_score(level.points, level.get_run_fireflies())
 	_tween_menu(lose_screen)
+
+func _on_quick_restart_pressed() -> void:
+	game_manager.auto_start_run = true
+	_on_restart_pressed()
+
+func _on_home_pressed() -> void:
+	if DisplayServer.has_feature(DisplayServer.FEATURE_VIRTUAL_KEYBOARD):
+		DisplayServer.virtual_keyboard_hide()
+	game_manager.auto_start_run = false
+	_on_restart_pressed()
 
 func _on_restart_pressed() -> void:
 	Audio.play_tap()
@@ -86,7 +118,7 @@ func _tween_menu(s_node : Control) -> void:
 	for menu : Control in menus:
 		if menu.visible:
 			menu.hide()
-	
+
 	if s_node == pause_menu:
 		_fade_to._pause_game()
 	elif s_node == lose_screen:
@@ -95,12 +127,12 @@ func _tween_menu(s_node : Control) -> void:
 	else:
 		_fade_to._unpause_game()
 	Audio.set_music_ducked(s_node == pause_menu)
-	
-	if s_node == in_game_ui: 
+
+	if s_node == in_game_ui:
 		get_input = true
-	else: 
+	else:
 		get_input = false
-	
+
 	if _menu_tween != null and _menu_tween.is_valid():
 		_menu_tween.kill()
 	_menu_tween = create_tween().set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
@@ -111,6 +143,8 @@ func _tween_menu(s_node : Control) -> void:
 func _focus_menu(s_node : Control) -> void:
 	if s_node == main_menu:
 		main_menu.play.grab_focus()
+	elif s_node == hub_menu:
+		hub_menu.back_button.grab_focus()
 	elif s_node == pause_menu:
 		pause_menu.resume.grab_focus()
 	elif s_node == high_score:
@@ -153,7 +187,11 @@ func _handle_back_request() -> void:
 		_display_pause_menu()
 	elif pause_menu.visible:
 		_display_in_game_ui()
+	elif hub_menu.visible:
+		_display_main_menu()
 	elif high_score.visible:
 		_display_main_menu()
+	elif lose_screen.visible:
+		_on_home_pressed()
 	elif main_menu.visible:
 		_fade_to._quit_game()

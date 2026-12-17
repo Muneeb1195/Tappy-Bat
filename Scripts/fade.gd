@@ -5,6 +5,7 @@ class_name Fade
 @onready var color_rect: ColorRect = $ColorRect
 
 var _fade_tween : Tween
+var _is_reloading : bool = false
 
 func _ready() -> void:
 	color_rect.color.a = 0.0
@@ -24,11 +25,17 @@ func _normal() -> void:
 	tween.tween_property(color_rect, "color:a", 0.0, 0.25).from_current()
 
 func _reload_level() -> void:
+	if _is_reloading:
+		return
+	_is_reloading = true
 	var tween : Tween = _reset_fade_tween()
 	tween.tween_property(color_rect, "color:a", 1.0, 0.25).from_current()
-	tween.tween_callback(get_tree().change_scene_to_file.bind("res://Scenes/Level/level.tscn"))
+	tween.tween_callback(_finish_reload)
 	tween.tween_property(color_rect, "color:a", 0.0, 0.25).from_current()
-	
+
+func _finish_reload() -> void:
+	_is_reloading = false
+	get_tree().change_scene_to_file("res://Scenes/Level/level.tscn")
 
 func _pause_game() -> void:
 	get_tree().paused = true

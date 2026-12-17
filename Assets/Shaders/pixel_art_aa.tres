@@ -1,6 +1,6 @@
-[gd_resource type="ShaderMaterial" load_steps=2 format=3]
+[gd_resource type="ShaderMaterial" format=3 uid="uid://qy807wkqdd1u"]
 
-[ext_resource type="Shader" path="res://Assets/Shaders/pixel_art_aa.gdshader" id="1_shader"]
+[ext_resource type="Shader" uid="uid://c52nhj0ayfxaa" path="res://Assets/Shaders/pixel_art_aa.gdshader" id="1_shader"]
 
 [resource]
 shader = ExtResource("1_shader")

@@ -4,10 +4,12 @@ class_name LoseScreen
 
 @onready var current_score: Label = %CurrentScore
 @onready var rank_label: Label = %RankLabel
+@onready var run_rewards_label: Label = %RunRewardsLabel
 @onready var name_row: VBoxContainer = $TextureRect/MarginContainer/VBoxContainer/NameRow
 @onready var player_name: LineEdit = %PlayerName
 @onready var submit_button: TextureButton = %SubmitButton
 @onready var exit_button: TextureButton = $TextureRect/MarginContainer/HBoxContainer/ExitButton
+@onready var home_button: TextureButton = $TextureRect/MarginContainer/HBoxContainer/MainMenu
 @onready var restart: TextureButton = $TextureRect/MarginContainer/HBoxContainer/Restart
 @onready var dialog_box : TextureRect = $TextureRect
 @onready var game_manager : GM = GameManager
@@ -15,13 +17,17 @@ class_name LoseScreen
 var _submitted : bool = false
 var _base_offset_top : float = 0.0
 var _base_offset_bottom : float = 0.0
+var _base_rewards_top : float = 0.0
+var _base_rewards_bottom : float = 0.0
 var _current_kb_shift : float = 0.0
 
 func _ready() -> void:
 	_base_offset_top = dialog_box.offset_top
 	_base_offset_bottom = dialog_box.offset_bottom
+	_base_rewards_top = run_rewards_label.offset_top
+	_base_rewards_bottom = run_rewards_label.offset_bottom
 
-func prepare_for_score(score : int) -> void:
+func prepare_for_score(score : int, run_fireflies : int = 0) -> void:
 	_submitted = false
 	player_name.editable = true
 	player_name.text = ""
@@ -31,6 +37,7 @@ func prepare_for_score(score : int) -> void:
 
 	var best_score : int = maxi(game_manager.get_best_score(), score)
 	current_score.text = "Score: %02d  Best: %02d" % [score, best_score]
+	run_rewards_label.text = "Fireflies: +%d  |  Missions: %d/3" % [run_fireflies, game_manager.get_completed_mission_count()]
 
 	if score >= 100:
 		rank_label.text = "RANK: MASTER"
@@ -68,6 +75,8 @@ func _process(delta: float) -> void:
 		_current_kb_shift = lerpf(_current_kb_shift, target_shift, minf(12.0 * delta, 1.0))
 		dialog_box.offset_top = _base_offset_top - _current_kb_shift
 		dialog_box.offset_bottom = _base_offset_bottom - _current_kb_shift
+		run_rewards_label.offset_top = _base_rewards_top - _current_kb_shift
+		run_rewards_label.offset_bottom = _base_rewards_bottom - _current_kb_shift
 
 func _on_line_edit_text_submitted(new_text: String) -> void:
 	_submit_score(new_text)
@@ -84,7 +93,7 @@ func _submit_score(raw_name: String) -> void:
 		player_name.modulate = Color.INDIAN_RED
 	else:
 		_submitted = true
-		Audio.score_submit.play()
+		Audio.play_record()
 		game_manager.high_scores.append([cleaned_name, game_manager.level_points])
 		game_manager.sort_high_score()
 		game_manager.save_game()

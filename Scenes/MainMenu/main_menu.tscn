@@ -1,4 +1,4 @@
-[gd_scene load_steps=7 format=3 uid="uid://c1ijswxhol7ff"]
+[gd_scene load_steps=11 format=3 uid="uid://c1ijswxhol7ff"]
 
 [ext_resource type="Texture2D" uid="uid://dtsspwscwogj" path="res://Assets/UI/Rectangle.png" id="1_1nlmd"]
 [ext_resource type="Script" path="res://Scripts/main_menu.gd" id="1_ljqv0"]
@@ -15,6 +15,27 @@ outline_color = Color(0.12, 0.08, 0.14, 1)
 shadow_size = 4
 shadow_color = Color(0, 0, 0, 0.65)
 shadow_offset = Vector2(3, 4)
+
+[sub_resource type="LabelSettings" id="LabelSettings_status"]
+font_size = 28
+font_color = Color(0.968627, 0.843137, 0.592157, 1)
+outline_size = 4
+outline_color = Color(0.12, 0.08, 0.14, 1)
+shadow_size = 2
+shadow_color = Color(0, 0, 0, 0.65)
+shadow_offset = Vector2(1, 2)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_btn_normal"]
+atlas = ExtResource("1_1nlmd")
+region = Rect2(0, 8, 32, 17)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_btn_pressed"]
+atlas = ExtResource("2_6b8lr")
+region = Rect2(0, 8, 32, 17)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_btn_hover"]
+atlas = ExtResource("3_lmxhl")
+region = Rect2(0, 8, 32, 17)
 
 [node name="MainMenu" type="Control"]
 layout_mode = 3
@@ -37,6 +58,20 @@ grow_horizontal = 2
 label_settings = SubResource("LabelSettings_title")
 text = "TAPPY BAT"
 
+[node name="StatusLabel" type="Label" parent="."]
+layout_mode = 1
+anchors_preset = 5
+anchor_left = 0.5
+anchor_right = 0.5
+offset_left = -180.0
+offset_top = 86.0
+offset_right = 180.0
+offset_bottom = 118.0
+grow_horizontal = 2
+label_settings = SubResource("LabelSettings_status")
+text = "Streak: 1d  |  Fireflies: 0"
+horizontal_alignment = 1
+
 [node name="VBoxContainer" type="VBoxContainer" parent="."]
 layout_mode = 1
 anchors_preset = 7
@@ -45,85 +80,93 @@ anchor_top = 1.0
 anchor_right = 0.5
 anchor_bottom = 1.0
 offset_left = -80.0
-offset_top = -488.0
+offset_top = -410.0
 offset_right = 80.0
+offset_bottom = -20.0
 grow_horizontal = 2
 grow_vertical = 0
+theme_override_constants/separation = 14
 
 [node name="Play" type="TextureButton" parent="VBoxContainer"]
-custom_minimum_size = Vector2(192, 192)
+custom_minimum_size = Vector2(160, 85)
 layout_mode = 2
-texture_normal = ExtResource("1_1nlmd")
-texture_pressed = ExtResource("2_6b8lr")
-texture_hover = ExtResource("3_lmxhl")
-stretch_mode = 0
+texture_normal = SubResource("AtlasTexture_btn_normal")
+texture_pressed = SubResource("AtlasTexture_btn_pressed")
+texture_hover = SubResource("AtlasTexture_btn_hover")
+ignore_texture_size = true
+stretch_mode = 5
 
 [node name="Label" type="Label" parent="VBoxContainer/Play"]
 layout_mode = 1
-anchors_preset = 8
-anchor_left = 0.5
-anchor_top = 0.5
-anchor_right = 0.5
-anchor_bottom = 0.5
-offset_left = -20.0
-offset_top = -11.5
-offset_right = 20.0
-offset_bottom = 11.5
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
-theme_override_font_sizes/font_size = 32
+theme_override_font_sizes/font_size = 28
 text = "Play"
 horizontal_alignment = 1
 vertical_alignment = 1
 
-[node name="HighScores" type="TextureButton" parent="VBoxContainer"]
-custom_minimum_size = Vector2(160, 192)
+[node name="Hub" type="TextureButton" parent="VBoxContainer"]
+custom_minimum_size = Vector2(160, 85)
 layout_mode = 2
-texture_normal = ExtResource("1_1nlmd")
-texture_pressed = ExtResource("2_6b8lr")
-texture_hover = ExtResource("3_lmxhl")
-stretch_mode = 0
+texture_normal = SubResource("AtlasTexture_btn_normal")
+texture_pressed = SubResource("AtlasTexture_btn_pressed")
+texture_hover = SubResource("AtlasTexture_btn_hover")
+ignore_texture_size = true
+stretch_mode = 5
+
+[node name="Label" type="Label" parent="VBoxContainer/Hub"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+theme_override_font_sizes/font_size = 28
+text = "Daily & Skins"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="HighScores" type="TextureButton" parent="VBoxContainer"]
+custom_minimum_size = Vector2(160, 85)
+layout_mode = 2
+texture_normal = SubResource("AtlasTexture_btn_normal")
+texture_pressed = SubResource("AtlasTexture_btn_pressed")
+texture_hover = SubResource("AtlasTexture_btn_hover")
+ignore_texture_size = true
+stretch_mode = 5
 
 [node name="Label" type="Label" parent="VBoxContainer/HighScores"]
 layout_mode = 1
-anchors_preset = 8
-anchor_left = 0.5
-anchor_top = 0.5
-anchor_right = 0.5
-anchor_bottom = 0.5
-offset_left = -45.5
-offset_top = -11.5
-offset_right = 45.5
-offset_bottom = 11.5
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
-theme_override_font_sizes/font_size = 32
+theme_override_font_sizes/font_size = 28
 text = "High Scores"
 horizontal_alignment = 1
 vertical_alignment = 1
 
 [node name="Exit" type="TextureButton" parent="VBoxContainer"]
-custom_minimum_size = Vector2(160, 192)
+custom_minimum_size = Vector2(160, 85)
 layout_mode = 2
-texture_normal = ExtResource("1_1nlmd")
-texture_pressed = ExtResource("2_6b8lr")
-texture_hover = ExtResource("3_lmxhl")
-stretch_mode = 0
+texture_normal = SubResource("AtlasTexture_btn_normal")
+texture_pressed = SubResource("AtlasTexture_btn_pressed")
+texture_hover = SubResource("AtlasTexture_btn_hover")
+ignore_texture_size = true
+stretch_mode = 5
 
 [node name="Label" type="Label" parent="VBoxContainer/Exit"]
 layout_mode = 1
-anchors_preset = 8
-anchor_left = 0.5
-anchor_top = 0.5
-anchor_right = 0.5
-anchor_bottom = 0.5
-offset_left = -20.0
-offset_top = -11.5
-offset_right = 20.0
-offset_bottom = 11.5
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
-theme_override_font_sizes/font_size = 32
+theme_override_font_sizes/font_size = 28
 text = "Exit"
 horizontal_alignment = 1
 vertical_alignment = 1

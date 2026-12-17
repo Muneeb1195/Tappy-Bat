@@ -1,4 +1,4 @@
-# Slim 2D-only GL Compatibility SCons build options for Tappy Bat (Godot 4.7.x)
+# Slim 2D-only GL Compatibility SCons build options for Tappy Bat (Godot 4.8.x)
 optimize = "size"
 lto = "full"
 debug_symbols = "no"

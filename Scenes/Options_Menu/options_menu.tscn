@@ -1,11 +1,11 @@
-[gd_scene load_steps=5 format=3 uid="uid://ddoae0mori3pk"]
+[gd_scene format=3 uid="uid://ddoae0mori3pk"]
 
 [ext_resource type="Texture2D" uid="uid://4yij4yirsn5" path="res://Assets/UI/Box.png" id="2_mmt42"]
 [ext_resource type="Texture2D" uid="uid://dtsspwscwogj" path="res://Assets/UI/Rectangle.png" id="3_6bbyd"]
 [ext_resource type="Texture2D" uid="uid://blitexo0onxhx" path="res://Assets/UI/Rectangle_pressed.png" id="4_1tl5w"]
 [ext_resource type="Texture2D" uid="uid://bvybv4h83wfrf" path="res://Assets/UI/Rectangle_hover.png" id="5_kec5h"]
 
-[node name="OptionsMenu" type="Control"]
+[node name="OptionsMenu" type="Control" unique_id=1840446861]
 layout_mode = 3
 anchors_preset = 15
 anchor_right = 1.0
@@ -13,7 +13,7 @@ anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
 
-[node name="TextureRect" type="TextureRect" parent="."]
+[node name="TextureRect" type="TextureRect" parent="." unique_id=259577960]
 custom_minimum_size = Vector2(384, 384)
 layout_mode = 1
 anchors_preset = 8
@@ -29,7 +29,7 @@ grow_horizontal = 2
 grow_vertical = 2
 texture = ExtResource("2_mmt42")
 
-[node name="MarginContainer" type="MarginContainer" parent="TextureRect"]
+[node name="MarginContainer" type="MarginContainer" parent="TextureRect" unique_id=665311517]
 layout_mode = 1
 anchors_preset = 15
 anchor_right = 1.0
@@ -43,11 +43,11 @@ theme_override_constants/margin_top = 40
 theme_override_constants/margin_right = 40
 theme_override_constants/margin_bottom = 40
 
-[node name="HBoxContainer" type="HBoxContainer" parent="TextureRect/MarginContainer"]
+[node name="HBoxContainer" type="HBoxContainer" parent="TextureRect/MarginContainer" unique_id=1849896841]
 layout_mode = 2
 size_flags_vertical = 8
 
-[node name="ExitButton" type="TextureButton" parent="TextureRect/MarginContainer/HBoxContainer"]
+[node name="ExitButton" type="TextureButton" parent="TextureRect/MarginContainer/HBoxContainer" unique_id=1715410250]
 custom_minimum_size = Vector2(96, 96)
 layout_mode = 2
 size_flags_horizontal = 2
@@ -57,7 +57,7 @@ texture_pressed = ExtResource("4_1tl5w")
 texture_hover = ExtResource("5_kec5h")
 stretch_mode = 0
 
-[node name="Label" type="Label" parent="TextureRect/MarginContainer/HBoxContainer/ExitButton"]
+[node name="Label" type="Label" parent="TextureRect/MarginContainer/HBoxContainer/ExitButton" unique_id=154062013]
 layout_mode = 1
 anchors_preset = 8
 anchor_left = 0.5
@@ -74,7 +74,7 @@ text = "Exit"
 horizontal_alignment = 1
 vertical_alignment = 1
 
-[node name="MainMenu" type="TextureButton" parent="TextureRect/MarginContainer/HBoxContainer"]
+[node name="MainMenu" type="TextureButton" parent="TextureRect/MarginContainer/HBoxContainer" unique_id=1478123959]
 custom_minimum_size = Vector2(96, 96)
 layout_mode = 2
 size_flags_horizontal = 6
@@ -84,7 +84,7 @@ texture_pressed = ExtResource("4_1tl5w")
 texture_hover = ExtResource("5_kec5h")
 stretch_mode = 0
 
-[node name="Label" type="Label" parent="TextureRect/MarginContainer/HBoxContainer/MainMenu"]
+[node name="Label" type="Label" parent="TextureRect/MarginContainer/HBoxContainer/MainMenu" unique_id=372698540]
 layout_mode = 1
 anchors_preset = 8
 anchor_left = 0.5
@@ -101,7 +101,7 @@ text = "Home"
 horizontal_alignment = 1
 vertical_alignment = 1
 
-[node name="Restart" type="TextureButton" parent="TextureRect/MarginContainer/HBoxContainer"]
+[node name="Restart" type="TextureButton" parent="TextureRect/MarginContainer/HBoxContainer" unique_id=197771708]
 custom_minimum_size = Vector2(96, 96)
 layout_mode = 2
 size_flags_horizontal = 10
@@ -111,7 +111,7 @@ texture_pressed = ExtResource("4_1tl5w")
 texture_hover = ExtResource("5_kec5h")
 stretch_mode = 0
 
-[node name="Label" type="Label" parent="TextureRect/MarginContainer/HBoxContainer/Restart"]
+[node name="Label" type="Label" parent="TextureRect/MarginContainer/HBoxContainer/Restart" unique_id=24925775]
 layout_mode = 1
 anchors_preset = 8
 anchor_left = 0.5
