@@ -295,6 +295,11 @@ func _on_shield_shattered() -> void:
 func get_run_fireflies() -> int:
 	return _run_fireflies
 
+func get_current_biome_name() -> String:
+	if _current_biome_tier >= 0 and _current_biome_tier < BIOMES.size():
+		return str(BIOMES[_current_biome_tier].get("name", "gameplay"))
+	return "gameplay"
+
 func _on_player_hit() -> void:
 	_stop_moving_objects()
 	_shake_camera()

@@ -23,6 +23,7 @@ var _menu_tween : Tween
 func _ready() -> void:
 	get_tree().quit_on_go_back = false
 	_apply_safe_area()
+	call_deferred(&"_apply_safe_area")
 	get_viewport().size_changed.connect(_apply_safe_area)
 	if game_manager.auto_start_run:
 		game_manager.auto_start_run = false
@@ -169,8 +170,9 @@ func _apply_safe_area() -> void:
 		inset_top = roundi(float(safe_area.position.y) * scale_y)
 		inset_right = roundi(float(window_size.x - safe_area.end.x) * scale_x)
 		inset_bottom = roundi(float(window_size.y - safe_area.end.y) * scale_y)
+	var top_margin : int = inset_top + 4 if inset_top > 0 else 12
 	margin_container.add_theme_constant_override(&"margin_left", maxi(5 + extra_x, inset_left))
-	margin_container.add_theme_constant_override(&"margin_top", maxi(16 + extra_y, inset_top))
+	margin_container.add_theme_constant_override(&"margin_top", top_margin)
 	margin_container.add_theme_constant_override(&"margin_right", maxi(5 + extra_x, inset_right))
 	margin_container.add_theme_constant_override(&"margin_bottom", maxi(5 + extra_y, inset_bottom))
 
@@ -179,6 +181,8 @@ func _notification(what: int) -> void:
 		NOTIFICATION_APPLICATION_PAUSED:
 			if in_game_ui.visible:
 				_display_pause_menu()
+		NOTIFICATION_APPLICATION_RESUMED:
+			_apply_safe_area()
 		NOTIFICATION_WM_GO_BACK_REQUEST:
 			_handle_back_request()
 

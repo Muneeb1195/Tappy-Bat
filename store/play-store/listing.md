@@ -1,13 +1,20 @@
 # Google Play Store Listing — Tappy Bat
 
+**Package Name (Application ID):** `com.softwareworks.tappybat`
+
 ## 1. Store Listing Text
+
+### Package Name
+```text
+com.softwareworks.tappybat
+```
 
 ### App Name (max 30 chars — `9/30`)
 ```text
 Tappy Bat
 ```
 
-### Short Description (max 80 chars — `76/80`)
+### Short Description (max 80 chars — `74/80`)
 ```text
 Tap to fly through dark pixel-art cave cliffs! Offline arcade with no ads.
 ```
@@ -16,13 +23,14 @@ Tap to fly through dark pixel-art cave cliffs! Offline arcade with no ads.
 ```text
 Guide your bat through narrow, towering cave cliffs in Tappy Bat — a fast, crisp pixel-art arcade challenge built for quick sessions anywhere.
 
-Tap to flap, thread the gap, and stay airborne as the cave pushes back. Every point speeds up the cavern and tightens the cliffs, while every 10 points plunges the cave deeper into darkness — leaving your bat's warm glow to light the path ahead.
+Tap to flap, thread the gap, and stay airborne as the cavern speeds up and tightens. Every 10 points plunges the cave deeper into darkness — leaving your bat's warm glow and echolocation sonar pulses to light the path ahead.
 
 FEATURES
-• Pure One-Tap Arcade Controls: Instant, responsive tapping with crisp pixel-art visuals and haptic feedback.
-• 6 Dynamic Cave Biomes: Crossfade through Dusk Cavern, Amethyst Grotto, Bioluminescent Hollow, Crimson Abyss, Frozen Cavern, and Golden Catacombs every 20 points.
-• Daily Streaks, Missions, Fireflies & 9 Bat Skins: Collect glowing Fireflies, complete daily missions, unlock 15 badges, and customize your bat with 9 pixel-art skins.
-• Warm Dark Cave Audio: Soft low-pass SFX and 7 ambient cave tracks.
+• Pure One-Tap Arcade Controls: Instant, responsive tapping with crisp pixel-art visuals, echolocation sonar pulses, and haptic feedback.
+• 6 Dynamic Cave Biomes: Smoothly crossfade through Dusk Cavern, Amethyst Grotto, Bioluminescent Hollow, Crimson Abyss, Frozen Cavern, and Golden Catacombs every 20 points, with ambient biome particles and moving cliffs past score 30.
+• Shield Orbs & Clean Swoop Streaks: Collect rare glowing Shield Orbs past score 20 for a protective pixel-art bubble, and chain 3 centered Clean Swoop passes for a bonus Firefly.
+• Daily Streaks, Missions, Fireflies & 9 Bat Skins: Collect glowing Fireflies, complete 3 rotating daily missions, unlock 15 milestone badges, and customize your bat with 9 pixel-art skins.
+• Warm Dark Cave Audio: Soft low-pass SFX and 7 ambient cave tracks, with Music/SFX sliders, Next Track skip, and Haptics toggle in the pause menu.
 • Milestone Ranks & Local Top 5 Leaderboard: Climb from BRONZE (10+) and SILVER (25+) to GOLD (50+) and MASTER (100+).
 • 100% Offline & Ad-Free: No ads, no in-app purchases, no internet required, and zero data collection.
 
@@ -32,10 +40,10 @@ How far can you fly before the cave catches you?
 ### Release Notes — `v1.4.2` (max 500 chars)
 ```text
 v1.4.2
-• 6 dynamic pixel-art cave biomes with smooth crossfades & moving cliffs past score 20.
-• 9 pixel-art bat skins, glowing Firefly collectibles, daily streaks, 3 daily missions, and 15 badges.
-• Warm, zero-latency SFX and 7 dark cave ambient music tracks.
-• 1-tap quick restart, haptics toggle, custom pixel-art UI, and smoother flight physics.
+• 6 dynamic pixel-art cave biomes with smooth crossfades, ambient particles & moving cliffs past score 30.
+• Shield Orbs (glowing protective bubble past score 20) & Clean Swoop streaks for bonus Fireflies.
+• 9 pixel-art bat skins, Firefly collectibles, daily streaks, 3 daily missions & 15 badges.
+• Warm zero-latency SFX, 7 dark cave tracks, pause-menu track skip/haptics toggle & smoother flight physics.
 ```
 
 ---

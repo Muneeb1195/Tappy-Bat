@@ -9,7 +9,7 @@ A fast-paced, one-tap pixel-art arcade game built with Godot 4.8. Guide your bat
 - **Crisp One-Tap Pixel-Art Gameplay** — Smooth subpixel-antialiased (`pixel_art_aa`) world sprites, parallax cave layers, and responsive touch/keyboard controls.
 - **Progressive Difficulty & Cave Lighting** — Cliff speed, spawn cadence, and gap tightness ramp up with your score while the cave darkens every 10 points and your bat's warm `PointLight2D` glow illuminates the way.
 - **Arcade Juice & Feedback** — Wing-flap and impact `CPUParticles2D` bursts, death camera shake, haptic vibration feedback, and a mid-run `"NEW BEST!"` callout when you beat the top score.
-- **6 Dynamic Cave Biomes & Moving Cliffs** — Transition through *Dusk Cavern*, *Amethyst Grotto*, *Bioluminescent Hollow*, *Crimson Abyss*, *Frozen Cavern*, and *Golden Catacombs* every 20 points, with gentle moving cliffs past score 20.
+- **6 Dynamic Cave Biomes & Moving Cliffs** — Transition through *Dusk Cavern*, *Amethyst Grotto*, *Bioluminescent Hollow*, *Crimson Abyss*, *Frozen Cavern*, and *Golden Catacombs* every 20 points, with moving cliffs past score 30, rare Shield Orbs past score 20, and Clean Swoop streaks for bonus Fireflies.
 - **Daily Streaks, Missions, Fireflies & 9 Bat Skins** — Collect glowing Fireflies mid-flight, complete 3 rotating daily missions, maintain daily play streaks, unlock 15 milestone badges, and customize your bat with 9 pixel-art skins.
 - **Warm, Zero-Latency Audio & Dark Cave Soundtrack** — Soft low-pass shaped SFX with dynamic pitch variation and 7 dark cave ambient tracks with 10-second spacing.
 - **Ranks & Local Leaderboard** — Earn milestone ranks (`BRONZE` 10+, `SILVER` 25+, `GOLD` 50+, `MASTER` 100+) and save your Top 5 high scores locally.

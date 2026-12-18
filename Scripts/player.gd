@@ -278,6 +278,29 @@ func _handle_debug_key(keycode : Key) -> void:
 				ui.in_game_ui.show_toast("DEBUG AD: +10 FIREFLIES!")
 			else:
 				ui.in_game_ui.show_toast("DEBUG AD: SKIPPED")
+		KEY_F8:
+			_capture_debug_screenshot()
+
+func _capture_debug_screenshot() -> void:
+	await RenderingServer.frame_post_draw
+	var img : Image = get_viewport().get_texture().get_image()
+	if img == null:
+		ui.in_game_ui.show_toast("SCREENSHOT FAILED")
+		return
+	var biome_slug : String = "gameplay"
+	if is_instance_valid(level):
+		biome_slug = level.get_current_biome_name().to_lower().replace(" ", "_")
+	var stamp : String = Time.get_datetime_string_from_system().replace(":", "").replace("-", "").replace("T", "_")
+	var file_name : String = "shot_%s_%s.png" % [biome_slug, stamp]
+	var dir_path : String = ProjectSettings.globalize_path("res://store/play-store/screenshots") if OS.has_feature("editor") else ProjectSettings.globalize_path("user://screenshots")
+	DirAccess.make_dir_recursive_absolute(dir_path)
+	var full_path : String = dir_path.path_join(file_name)
+	var err : Error = img.save_png(full_path)
+	if err == OK:
+		print("Saved debug screenshot: %s" % full_path)
+		ui.in_game_ui.show_toast("SAVED SCREENSHOT!")
+	else:
+		ui.in_game_ui.show_toast("SCREENSHOT FAILED")
 
 func pulse_light() -> void:
 	if _pulse_tween != null and _pulse_tween.is_valid():
