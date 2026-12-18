@@ -41,7 +41,7 @@ func _ready() -> void:
 
 func _setup_shield_bubble() -> void:
 	_shield_bubble = Sprite2D.new()
-	var img : Image = Image.create(56, 56, false, Image.FORMAT_RGBA8)
+	var img : Image = Image.create_empty(56, 56, false, Image.FORMAT_RGBA8)
 	img.fill(Color.WHITE)
 	_shield_bubble.texture = ImageTexture.create_from_image(img)
 	_shield_bubble.centered = true
