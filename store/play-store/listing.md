@@ -29,9 +29,9 @@ FEATURES
 How far can you fly before the cave catches you?
 ```
 
-### Release Notes — `v1.4.1` (max 500 chars)
+### Release Notes — `v1.4.2` (max 500 chars)
 ```text
-v1.4.1
+v1.4.2
 • 6 dynamic pixel-art cave biomes with smooth crossfades & moving cliffs past score 20.
 • 9 pixel-art bat skins, glowing Firefly collectibles, daily streaks, 3 daily missions, and 15 badges.
 • Warm, zero-latency SFX and 7 dark cave ambient music tracks.
