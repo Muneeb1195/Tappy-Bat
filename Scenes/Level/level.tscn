@@ -21,6 +21,7 @@ script = ExtResource("1_tbhn7")
 [node name="TapAnimation" parent="Player" unique_id=225658560 instance=ExtResource("5_k8082")]
 
 [node name="Camera2D" type="Camera2D" parent="." unique_id=1280683753]
+process_callback = 0
 zoom = Vector2(2.438, 2.438)
 
 [node name="BiomeParticles" type="CPUParticles2D" parent="Camera2D"]
@@ -42,12 +43,7 @@ color = Color(0.75, 0.85, 0.95, 0.3)
 
 [node name="Ground" parent="." unique_id=1948788087 instance=ExtResource("4_pvji5")]
 
-[node name="DirectionalLight2D" type="DirectionalLight2D" parent="." unique_id=400933203]
-color = Color(0, 0, 0, 1)
-energy = 0.0
-blend_mode = 2
-shadow_filter = 1
-height = 1.0
-max_distance = 100.0
+[node name="CaveDarkness" type="CanvasModulate" parent="." unique_id=400933203]
+color = Color(1, 1, 1, 1)
 
 [node name="UI" parent="." unique_id=2026493923 instance=ExtResource("7_ryjxh")]

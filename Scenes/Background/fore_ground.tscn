@@ -8,7 +8,7 @@
 [node name="Parallax2D" type="Parallax2D" parent="." unique_id=1661038718]
 repeat_size = Vector2(270, 0)
 autoscroll = Vector2(-35, 0)
-repeat_times = 5
+repeat_times = 3
 
 [node name="Sprite2D" type="Sprite2D" parent="Parallax2D" unique_id=1631110366]
 texture_filter = 2

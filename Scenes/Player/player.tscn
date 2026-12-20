@@ -141,6 +141,7 @@ wait_time = 0.1
 one_shot = true
 
 [node name="BatLight" type="PointLight2D" parent="." unique_id=1226035981]
+visible = false
 color = Color(1, 0.9, 0.75, 1)
 energy = 0.0
 texture = SubResource("GradientTexture2D_bat_glow")

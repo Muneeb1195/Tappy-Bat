@@ -46,7 +46,7 @@ func _setup_bottom() -> void:
 		bottom.scale.x = -1
 	bottom.position.y = randi_range(gap_min, gap_max)
 
-func _process(delta: float) -> void:
+func _physics_process(delta: float) -> void:
 	position.x += speed * delta
 	if move_amplitude > 0.0 and not is_zero_approx(speed):
 		_move_time += delta * move_speed

@@ -30,10 +30,10 @@ offset_right = 224.0
 offset_bottom = 224.0
 
 [node name="MarginContainer" parent="TextureRect" index="0"]
-theme_override_constants/margin_left = 42
-theme_override_constants/margin_top = 64
-theme_override_constants/margin_right = 42
-theme_override_constants/margin_bottom = 64
+theme_override_constants/margin_left = 44
+theme_override_constants/margin_top = 66
+theme_override_constants/margin_right = 44
+theme_override_constants/margin_bottom = 66
 
 [node name="ContentVBox" type="VBoxContainer" parent="TextureRect/MarginContainer" index="0"]
 layout_mode = 2
@@ -100,7 +100,7 @@ vertical_alignment = 1
 
 [node name="MissionsScroll" type="ScrollContainer" parent="TextureRect/MarginContainer/ContentVBox" index="2"]
 unique_name_in_owner = true
-custom_minimum_size = Vector2(0, 175)
+custom_minimum_size = Vector2(0, 185)
 layout_mode = 2
 clip_contents = true
 horizontal_scroll_mode = 0
@@ -114,7 +114,7 @@ theme_override_constants/separation = 8
 [node name="SkinsScroll" type="ScrollContainer" parent="TextureRect/MarginContainer/ContentVBox" index="3"]
 unique_name_in_owner = true
 visible = false
-custom_minimum_size = Vector2(0, 175)
+custom_minimum_size = Vector2(0, 185)
 layout_mode = 2
 clip_contents = true
 horizontal_scroll_mode = 0
@@ -127,28 +127,12 @@ theme_override_constants/separation = 6
 
 [node name="HBoxContainer" parent="TextureRect/MarginContainer" index="1"]
 size_flags_horizontal = 3
-alignment = 2
+alignment = 1
 
 [node name="ExitButton" parent="TextureRect/MarginContainer/HBoxContainer" index="0"]
-custom_minimum_size = Vector2(96, 51)
-size_flags_horizontal = 10
-texture_normal = SubResource("AtlasTexture_pill_normal")
-texture_pressed = SubResource("AtlasTexture_pill_pressed")
-texture_hover = SubResource("AtlasTexture_pill_hover")
-ignore_texture_size = true
-stretch_mode = 5
+size_flags_horizontal = 4
 
 [node name="Label" parent="TextureRect/MarginContainer/HBoxContainer/ExitButton" index="0"]
-anchors_preset = 15
-anchor_left = 0.0
-anchor_top = 0.0
-anchor_right = 1.0
-anchor_bottom = 1.0
-offset_left = 0.0
-offset_top = 0.0
-offset_right = 0.0
-offset_bottom = 0.0
-theme_override_font_sizes/font_size = 26
 text = "Back"
 
 [node name="MainMenu" parent="TextureRect/MarginContainer/HBoxContainer" index="1"]

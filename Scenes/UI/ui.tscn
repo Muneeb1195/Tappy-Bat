@@ -8,6 +8,7 @@
 [ext_resource type="PackedScene" uid="uid://cpfwqb027evqr" path="res://Scenes/PauseMenu/pause_menu.tscn" id="8_6ua15"]
 [ext_resource type="PackedScene" uid="uid://c1ijswxhol7ff" path="res://Scenes/MainMenu/main_menu.tscn" id="9_wio4e"]
 [ext_resource type="PackedScene" path="res://Scenes/Hub_Menu/hub_menu.tscn" id="10_hub"]
+[ext_resource type="PackedScene" path="res://Scenes/Settings_Menu/settings_menu.tscn" id="11_settings"]
 
 [node name="UI" type="CanvasLayer" unique_id=1914490185 groups=["UI"]]
 process_mode = 3
@@ -59,5 +60,9 @@ visible = false
 layout_mode = 2
 
 [node name="HubMenu" parent="Control/MarginContainer" unique_id=260859069 instance=ExtResource("10_hub")]
+visible = false
+layout_mode = 2
+
+[node name="SettingsMenu" parent="Control/MarginContainer" unique_id=987112233 instance=ExtResource("11_settings")]
 visible = false
 layout_mode = 2

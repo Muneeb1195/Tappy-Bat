@@ -158,6 +158,8 @@ var badges : Array[String] = []
 var daily_bonus_claimed_today : int = 0
 var auto_start_run : bool = false
 
+var _save_dirty : bool = false
+
 func _ready() -> void:
 	load_game()
 	sort_high_score()
@@ -372,7 +374,7 @@ func _advance_missions(m_type : String, amount : int, is_max_value : bool) -> vo
 			fireflies += reward
 			fireflies_changed.emit(fireflies)
 			mission_completed.emit(str(mission.get("title", "Mission")), reward)
-			save_game()
+			_save_dirty = true
 
 func _try_unlock_badge(badge_id : String) -> void:
 	if badges.has(badge_id):
@@ -382,7 +384,7 @@ func _try_unlock_badge(badge_id : String) -> void:
 		if str(b.get("id", "")) == badge_id:
 			badge_unlocked.emit(str(b.get("title", badge_id)))
 			break
-	save_game()
+	_save_dirty = true
 
 func get_completed_mission_count() -> int:
 	var count : int = 0
@@ -408,6 +410,7 @@ func save() -> Dictionary:
 	return save_dict
 
 func save_game() -> void:
+	_save_dirty = false
 	var save_file : FileAccess = FileAccess.open("user://savegame.save", FileAccess.WRITE)
 	if save_file == null:
 		push_error("Failed to open save file for writing.")

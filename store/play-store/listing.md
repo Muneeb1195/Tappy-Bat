@@ -74,8 +74,12 @@ v1.4.3
 | **Feature Graphic** | `1024 × 500 px` (PNG/JPEG, no alpha) | `store/play-store/feature-graphic-1024x500.png` |
 | **Phone Screenshot 1** | `1080 × 1920 px` (9:16 portrait) | `store/play-store/screenshots/01_main_menu.png` |
 | **Phone Screenshot 2** | `1080 × 1920 px` (9:16 portrait) | `store/play-store/screenshots/02_gameplay.png` |
-| **Phone Screenshot 3** | `1080 × 1920 px` (9:16 portrait) | `store/play-store/screenshots/03_cave_glow_new_best.png` |
-| **Phone Screenshot 4** | `1080 × 1920 px` (9:16 portrait) | `store/play-store/screenshots/04_ranks_leaderboard.png` |
+| **Phone Screenshot 3** | `1080 × 1920 px` (9:16 portrait) | `store/play-store/screenshots/03_amethyst_grotto.png` |
+| **Phone Screenshot 4** | `1080 × 1920 px` (9:16 portrait) | `store/play-store/screenshots/04_biolum_hollow.png` |
+| **Phone Screenshot 5** | `1080 × 1920 px` (9:16 portrait) | `store/play-store/screenshots/05_crimson_abyss.png` |
+| **Phone Screenshot 6** | `1080 × 1920 px` (9:16 portrait) | `store/play-store/screenshots/06_frozen_cavern.png` |
+| **Phone Screenshot 7** | `1080 × 1920 px` (9:16 portrait) | `store/play-store/screenshots/07_golden_catacombs.png` |
+| **Phone Screenshot 8** | `1080 × 1920 px` (9:16 portrait) | `store/play-store/screenshots/08_daily_and_skins.png` |
 
 ---
 

@@ -9,7 +9,7 @@ class_name Level
 @onready var camera_2d: Camera2D = $Camera2D
 @onready var biome_particles: CPUParticles2D = $Camera2D/BiomeParticles
 @onready var cliff_spawner: CliffSpawner = $CliffSpawner
-@onready var _light: DirectionalLight2D = $DirectionalLight2D
+@onready var _cave_darkness: CanvasModulate = $CaveDarkness
 @onready var ui : GameUI = $UI
 @onready var game_manager : GM = GameManager
 @onready var _parallax_bg : Parallax2D = background.get_child(0)
@@ -20,6 +20,8 @@ class_name Level
 @onready var _g_sprite : Sprite2D = _parallax_g.get_child(0) as Sprite2D
 
 const POPUP_FONT : FontFile = preload("res://Assets/Fonts/Kenney Pixel.ttf")
+const PIXEL_ART_AA_MAT : ShaderMaterial = preload("res://Assets/Shaders/pixel_art_aa.tres")
+const BIOME_CROSSFADE_SHADER : Shader = preload("res://Assets/Shaders/biome_crossfade.gdshader")
 
 const BIOMES : Array[Dictionary] = [
 	{
@@ -94,7 +96,7 @@ var _run_fireflies : int = 0
 var _current_biome_tier : int = 0
 var _clean_streak : int = 0
 var _last_light_step : int = 0
-var _layer_overlays : Dictionary = {}
+var _layer_mats : Dictionary = {}
 var _layer_tweens : Dictionary = {}
 
 var _points : int = 0
@@ -119,11 +121,13 @@ var points : int:
 			if is_instance_valid(player):
 				player.emit_sonar_pulse(true)
 			var target_energy : float = minf(float(light_step) * 0.06, 0.62)
+			var shade : float = 1.0 - target_energy
 			if _light_tween != null and _light_tween.is_valid():
 				_light_tween.kill()
 			_light_tween = create_tween().set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_OUT)
-			_light_tween.tween_property(_light, "energy", target_energy, 0.5)
+			_light_tween.tween_property(_cave_darkness, "color", Color(shade, shade, shade, 1.0), 0.5)
 			if is_instance_valid(player):
+				player.bat_light.visible = true
 				_light_tween.parallel().tween_property(player.bat_light, "energy", minf(target_energy * 1.15, 0.78), 0.5)
 		elif _points > 0 and _points % 5 == 0 and is_instance_valid(player):
 			player.emit_sonar_pulse(false)
@@ -135,6 +139,10 @@ func _ready() -> void:
 	_base_bg_scroll = _parallax_bg.autoscroll.x
 	_base_fg_scroll = _parallax_fg.autoscroll.x
 	_base_g_scroll = _parallax_g.autoscroll.x
+	for p : Parallax2D in [_parallax_bg, _parallax_fg, _parallax_g]:
+		var mat : ShaderMaterial = ShaderMaterial.new()
+		mat.shader = BIOME_CROSSFADE_SHADER
+		_layer_mats[p] = mat
 	_apply_biome_particles(BIOMES[0])
 	_update_camera_zoom()
 	get_viewport().size_changed.connect(_update_camera_zoom)
@@ -155,37 +163,36 @@ func _apply_biome_particles(b : Dictionary) -> void:
 func _crossfade_layer(parallax : Parallax2D, base_sprite : Sprite2D, new_tex : Texture2D, duration : float) -> void:
 	if parallax == null or base_sprite == null or new_tex == null or base_sprite.texture == new_tex:
 		return
+	var mat_val : Variant = _layer_mats.get(parallax)
+	if not (mat_val is ShaderMaterial):
+		base_sprite.texture = new_tex
+		return
+	var mat : ShaderMaterial = mat_val
+
 	var prev_tw : Variant = _layer_tweens.get(parallax)
 	if prev_tw is Tween:
 		var tw : Tween = prev_tw
 		if tw.is_valid():
 			tw.kill()
-	var prev_ov : Variant = _layer_overlays.get(parallax)
-	if prev_ov is Sprite2D:
-		var ov : Sprite2D = prev_ov
-		if is_instance_valid(ov):
-			ov.queue_free()
 
-	var old_overlay : Sprite2D = Sprite2D.new()
-	old_overlay.texture = base_sprite.texture
-	old_overlay.texture_filter = base_sprite.texture_filter
-	old_overlay.material = base_sprite.material
-	old_overlay.position = base_sprite.position
-	old_overlay.offset = base_sprite.offset
-	old_overlay.scale = base_sprite.scale
-	old_overlay.z_index = base_sprite.z_index
-	parallax.add_child(old_overlay)
-	base_sprite.texture = new_tex
-	_layer_overlays[parallax] = old_overlay
+	if base_sprite.material == mat:
+		var prev_next : Variant = mat.get_shader_parameter(&"next_tex")
+		if prev_next is Texture2D:
+			var prev_next_tex : Texture2D = prev_next
+			base_sprite.texture = prev_next_tex
+
+	mat.set_shader_parameter(&"next_tex", new_tex)
+	mat.set_shader_parameter(&"mix_amount", 0.0)
+	base_sprite.material = mat
 
 	var fade_tw : Tween = create_tween().set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
 	_layer_tweens[parallax] = fade_tw
-	fade_tw.tween_property(old_overlay, "modulate:a", 0.0, duration)
+	fade_tw.tween_property(mat, "shader_parameter/mix_amount", 1.0, duration)
 	fade_tw.tween_callback(func() -> void:
-		if is_instance_valid(old_overlay):
-			old_overlay.queue_free()
-		if _layer_overlays.get(parallax) == old_overlay:
-			_layer_overlays.erase(parallax)
+		if is_instance_valid(base_sprite):
+			base_sprite.texture = new_tex
+			base_sprite.material = PIXEL_ART_AA_MAT
+		mat.set_shader_parameter(&"mix_amount", 0.0)
 	)
 
 func _get_tex(d : Dictionary, key : String) -> Texture2D:

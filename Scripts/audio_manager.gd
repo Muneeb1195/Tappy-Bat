@@ -151,6 +151,12 @@ func skip_to_next_track() -> void:
 	timer.stop()
 	_start_next_track()
 
+func get_current_track_number() -> int:
+	return maxi(_current_track_idx + 1, 1)
+
+func get_total_track_count() -> int:
+	return MUSIC_TRACKS.size()
+
 func _play_warm(player : AudioStreamPlayer, pitch_min : float, pitch_max : float, cutoff_min : float = 1900.0, cutoff_max : float = 2600.0) -> void:
 	if _sfx_lpf != null:
 		_sfx_lpf.cutoff_hz = randf_range(cutoff_min, cutoff_max)

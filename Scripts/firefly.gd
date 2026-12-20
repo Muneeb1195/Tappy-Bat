@@ -5,7 +5,7 @@ class_name Firefly
 signal collected
 
 @onready var sprite: Sprite2D = $Sprite2D
-@onready var light: PointLight2D = $PointLight2D
+@onready var glow: Sprite2D = $Glow
 @onready var burst: CPUParticles2D = $CollectBurst
 
 var speed : float = 0.0
@@ -23,7 +23,7 @@ func configure(new_speed : float) -> void:
 func _set_speed(new_speed : float) -> void:
 	speed = new_speed
 
-func _process(delta : float) -> void:
+func _physics_process(delta : float) -> void:
 	position.x += speed * delta
 	if not _collected and not is_zero_approx(speed):
 		_bob_time += delta * 3.5
@@ -42,7 +42,7 @@ func _on_body_entered(_body : Node2D) -> void:
 	var tween : Tween = create_tween().set_parallel(true).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
 	tween.tween_property(sprite, "scale", Vector2(1.5, 1.5), 0.14)
 	tween.tween_property(sprite, "modulate:a", 0.0, 0.16)
-	tween.tween_property(light, "energy", 0.0, 0.2)
+	tween.tween_property(glow, "modulate:a", 0.0, 0.2)
 	tween.chain().tween_interval(0.12)
 	tween.tween_callback(queue_free)
 

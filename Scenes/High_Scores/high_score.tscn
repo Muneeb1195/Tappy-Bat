@@ -1,44 +1,23 @@
-[gd_scene load_steps=9 format=3 uid="uid://dbbso5uwwuxgj"]
+[gd_scene load_steps=3 format=3 uid="uid://dbbso5uwwuxgj"]
 
 [ext_resource type="PackedScene" uid="uid://ddoae0mori3pk" path="res://Scenes/Options_Menu/options_menu.tscn" id="1_3t8lw"]
 [ext_resource type="Script" uid="uid://cc8fytr14chsx" path="res://Scripts/high_score.gd" id="2_a5yck"]
 [ext_resource type="FontFile" uid="uid://dnic8o2f6k5lt" path="res://Assets/Fonts/Kenney Blocks.ttf" id="3_oj514"]
-[ext_resource type="Texture2D" uid="uid://dtsspwscwogj" path="res://Assets/UI/Rectangle.png" id="4_rectn"]
-[ext_resource type="Texture2D" uid="uid://blitexo0onxhx" path="res://Assets/UI/Rectangle_pressed.png" id="5_rectp"]
-[ext_resource type="Texture2D" uid="uid://bvybv4h83wfrf" path="res://Assets/UI/Rectangle_hover.png" id="6_recth"]
-
-[sub_resource type="AtlasTexture" id="AtlasTexture_pill_n"]
-atlas = ExtResource("4_rectn")
-region = Rect2(0, 8, 32, 17)
-
-[sub_resource type="AtlasTexture" id="AtlasTexture_pill_p"]
-atlas = ExtResource("5_rectp")
-region = Rect2(0, 8, 32, 17)
-
-[sub_resource type="AtlasTexture" id="AtlasTexture_pill_h"]
-atlas = ExtResource("6_recth")
-region = Rect2(0, 8, 32, 17)
 
 [node name="HighScore" unique_id=1578750227 instance=ExtResource("1_3t8lw")]
 script = ExtResource("2_a5yck")
 
-[node name="MarginContainer" parent="TextureRect" index="0"]
-theme_override_constants/margin_left = 36
-theme_override_constants/margin_top = 56
-theme_override_constants/margin_right = 36
-theme_override_constants/margin_bottom = 56
-
 [node name="TitleLabel" type="Label" parent="TextureRect/MarginContainer" index="0" unique_id=538817016]
 layout_mode = 2
 size_flags_vertical = 0
-theme_override_colors/font_color = Color(0.792157, 0.129412, 0.427451, 1)
+theme_override_colors/font_color = Color(0.968627, 0.843137, 0.592157, 1)
 theme_override_fonts/font = ExtResource("3_oj514")
 theme_override_font_sizes/font_size = 32
-text = "High Score:"
+text = "HIGH SCORES"
 horizontal_alignment = 1
 
 [node name="ScrollContainer" type="ScrollContainer" parent="TextureRect/MarginContainer" index="1" unique_id=1942851001]
-custom_minimum_size = Vector2(0, 165)
+custom_minimum_size = Vector2(0, 200)
 layout_mode = 2
 size_flags_horizontal = 3
 size_flags_vertical = 4
@@ -51,52 +30,16 @@ layout_mode = 2
 size_flags_horizontal = 3
 theme_override_constants/separation = 6
 
-[node name="HBoxContainer" parent="TextureRect/MarginContainer" index="2"]
-size_flags_horizontal = 3
-alignment = 0
-
 [node name="ExitButton" parent="TextureRect/MarginContainer/HBoxContainer" index="0"]
-custom_minimum_size = Vector2(96, 51)
 size_flags_horizontal = 2
-texture_normal = SubResource("AtlasTexture_pill_n")
-texture_pressed = SubResource("AtlasTexture_pill_p")
-texture_hover = SubResource("AtlasTexture_pill_h")
-ignore_texture_size = true
-stretch_mode = 5
 
 [node name="Label" parent="TextureRect/MarginContainer/HBoxContainer/ExitButton" index="0"]
-anchors_preset = 15
-anchor_left = 0.0
-anchor_top = 0.0
-anchor_right = 1.0
-anchor_bottom = 1.0
-offset_left = 0.0
-offset_top = 0.0
-offset_right = 0.0
-offset_bottom = 0.0
-theme_override_font_sizes/font_size = 26
 text = "Back"
 
 [node name="MainMenu" parent="TextureRect/MarginContainer/HBoxContainer" index="1"]
-custom_minimum_size = Vector2(96, 51)
 size_flags_horizontal = 10
-texture_normal = SubResource("AtlasTexture_pill_n")
-texture_pressed = SubResource("AtlasTexture_pill_p")
-texture_hover = SubResource("AtlasTexture_pill_h")
-ignore_texture_size = true
-stretch_mode = 5
 
 [node name="Label" parent="TextureRect/MarginContainer/HBoxContainer/MainMenu" index="0"]
-anchors_preset = 15
-anchor_left = 0.0
-anchor_top = 0.0
-anchor_right = 1.0
-anchor_bottom = 1.0
-offset_left = 0.0
-offset_top = 0.0
-offset_right = 0.0
-offset_bottom = 0.0
-theme_override_font_sizes/font_size = 26
 text = "Stats"
 
 [node name="Restart" parent="TextureRect/MarginContainer/HBoxContainer" index="2"]

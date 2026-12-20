@@ -17,15 +17,11 @@ class_name LoseScreen
 var _submitted : bool = false
 var _base_offset_top : float = 0.0
 var _base_offset_bottom : float = 0.0
-var _base_rewards_top : float = 0.0
-var _base_rewards_bottom : float = 0.0
 var _current_kb_shift : float = 0.0
 
 func _ready() -> void:
 	_base_offset_top = dialog_box.offset_top
 	_base_offset_bottom = dialog_box.offset_bottom
-	_base_rewards_top = run_rewards_label.offset_top
-	_base_rewards_bottom = run_rewards_label.offset_bottom
 
 func prepare_for_score(score : int, run_fireflies : int = 0) -> void:
 	_submitted = false
@@ -75,8 +71,6 @@ func _process(delta: float) -> void:
 		_current_kb_shift = lerpf(_current_kb_shift, target_shift, minf(12.0 * delta, 1.0))
 		dialog_box.offset_top = _base_offset_top - _current_kb_shift
 		dialog_box.offset_bottom = _base_offset_bottom - _current_kb_shift
-		run_rewards_label.offset_top = _base_rewards_top - _current_kb_shift
-		run_rewards_label.offset_bottom = _base_rewards_bottom - _current_kb_shift
 
 func _on_line_edit_text_submitted(new_text: String) -> void:
 	_submit_score(new_text)

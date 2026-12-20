@@ -16,6 +16,10 @@ func _reset_fade_tween() -> Tween:
 	_fade_tween = create_tween().set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
 	return _fade_tween
 
+func _dim() -> void:
+	var tween : Tween = _reset_fade_tween()
+	tween.tween_property(color_rect, "color:a", 0.55, 0.25).from_current()
+
 func _black() -> void:
 	var tween : Tween = _reset_fade_tween()
 	tween.tween_property(color_rect, "color:a", 0.9, 0.25).from_current()

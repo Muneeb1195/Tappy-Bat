@@ -278,7 +278,7 @@ func _handle_debug_key(keycode : Key) -> void:
 				ui.in_game_ui.show_toast("DEBUG AD: +10 FIREFLIES!")
 			else:
 				ui.in_game_ui.show_toast("DEBUG AD: SKIPPED")
-		KEY_F8:
+		KEY_F12:
 			_capture_debug_screenshot()
 
 func _capture_debug_screenshot() -> void:

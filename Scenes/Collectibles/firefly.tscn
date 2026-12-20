@@ -1,4 +1,4 @@
-[gd_scene load_steps=6 format=3 uid="uid://cb637r3qafnv3"]
+[gd_scene load_steps=7 format=3 uid="uid://cb637r3qafnv3"]
 
 [ext_resource type="Script" uid="uid://d1ghnqr17jtw3" path="res://Scripts/firefly.gd" id="1_firefly"]
 
@@ -24,6 +24,9 @@ fill_to = Vector2(0.5, 0)
 [sub_resource type="CircleShape2D" id="CircleShape2D_orb"]
 radius = 14.0
 
+[sub_resource type="CanvasItemMaterial" id="CanvasItemMaterial_add"]
+blend_mode = 1
+
 [node name="Firefly" type="Area2D"]
 collision_layer = 8
 collision_mask = 2
@@ -32,11 +35,11 @@ script = ExtResource("1_firefly")
 [node name="Sprite2D" type="Sprite2D" parent="."]
 texture = SubResource("GradientTexture2D_orb")
 
-[node name="PointLight2D" type="PointLight2D" parent="."]
-color = Color(1, 0.88, 0.45, 1)
-energy = 0.75
+[node name="Glow" type="Sprite2D" parent="."]
+modulate = Color(1, 0.88, 0.45, 0.75)
+material = SubResource("CanvasItemMaterial_add")
+scale = Vector2(1.1, 1.1)
 texture = SubResource("GradientTexture2D_glow")
-texture_scale = 1.1
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="."]
 shape = SubResource("CircleShape2D_orb")

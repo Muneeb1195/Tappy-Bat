@@ -1,9 +1,21 @@
-[gd_scene format=3 uid="uid://ddoae0mori3pk"]
+[gd_scene load_steps=8 format=3 uid="uid://ddoae0mori3pk"]
 
 [ext_resource type="Texture2D" uid="uid://4yij4yirsn5" path="res://Assets/UI/Box.png" id="2_mmt42"]
 [ext_resource type="Texture2D" uid="uid://dtsspwscwogj" path="res://Assets/UI/Rectangle.png" id="3_6bbyd"]
 [ext_resource type="Texture2D" uid="uid://blitexo0onxhx" path="res://Assets/UI/Rectangle_pressed.png" id="4_1tl5w"]
 [ext_resource type="Texture2D" uid="uid://bvybv4h83wfrf" path="res://Assets/UI/Rectangle_hover.png" id="5_kec5h"]
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_pill_n"]
+atlas = ExtResource("3_6bbyd")
+region = Rect2(0, 8, 32, 17)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_pill_p"]
+atlas = ExtResource("4_1tl5w")
+region = Rect2(0, 8, 32, 17)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_pill_h"]
+atlas = ExtResource("5_kec5h")
+region = Rect2(0, 8, 32, 17)
 
 [node name="OptionsMenu" type="Control" unique_id=1840446861]
 layout_mode = 3
@@ -14,17 +26,17 @@ grow_horizontal = 2
 grow_vertical = 2
 
 [node name="TextureRect" type="TextureRect" parent="." unique_id=259577960]
-custom_minimum_size = Vector2(384, 384)
+custom_minimum_size = Vector2(448, 448)
 layout_mode = 1
 anchors_preset = 8
 anchor_left = 0.5
 anchor_top = 0.5
 anchor_right = 0.5
 anchor_bottom = 0.5
-offset_left = -128.0
-offset_top = -128.0
-offset_right = 128.0
-offset_bottom = 128.0
+offset_left = -224.0
+offset_top = -224.0
+offset_right = 224.0
+offset_bottom = 224.0
 grow_horizontal = 2
 grow_vertical = 2
 texture = ExtResource("2_mmt42")
@@ -38,92 +50,82 @@ grow_horizontal = 2
 grow_vertical = 2
 size_flags_horizontal = 4
 size_flags_vertical = 4
-theme_override_constants/margin_left = 40
-theme_override_constants/margin_top = 40
-theme_override_constants/margin_right = 40
-theme_override_constants/margin_bottom = 40
+theme_override_constants/margin_left = 44
+theme_override_constants/margin_top = 66
+theme_override_constants/margin_right = 44
+theme_override_constants/margin_bottom = 66
 
 [node name="HBoxContainer" type="HBoxContainer" parent="TextureRect/MarginContainer" unique_id=1849896841]
 layout_mode = 2
 size_flags_vertical = 8
+theme_override_constants/separation = 12
+alignment = 1
 
 [node name="ExitButton" type="TextureButton" parent="TextureRect/MarginContainer/HBoxContainer" unique_id=1715410250]
-custom_minimum_size = Vector2(96, 96)
+custom_minimum_size = Vector2(104, 55)
 layout_mode = 2
-size_flags_horizontal = 2
+size_flags_horizontal = 4
 size_flags_vertical = 4
-texture_normal = ExtResource("3_6bbyd")
-texture_pressed = ExtResource("4_1tl5w")
-texture_hover = ExtResource("5_kec5h")
-stretch_mode = 0
+texture_normal = SubResource("AtlasTexture_pill_n")
+texture_pressed = SubResource("AtlasTexture_pill_p")
+texture_hover = SubResource("AtlasTexture_pill_h")
+ignore_texture_size = true
+stretch_mode = 5
 
 [node name="Label" type="Label" parent="TextureRect/MarginContainer/HBoxContainer/ExitButton" unique_id=154062013]
 layout_mode = 1
-anchors_preset = 8
-anchor_left = 0.5
-anchor_top = 0.5
-anchor_right = 0.5
-anchor_bottom = 0.5
-offset_left = -20.0
-offset_top = -6.0
-offset_right = 20.0
-offset_bottom = 6.0
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
+theme_override_font_sizes/font_size = 26
 text = "Exit"
 horizontal_alignment = 1
 vertical_alignment = 1
 
 [node name="MainMenu" type="TextureButton" parent="TextureRect/MarginContainer/HBoxContainer" unique_id=1478123959]
-custom_minimum_size = Vector2(96, 96)
+custom_minimum_size = Vector2(104, 55)
 layout_mode = 2
-size_flags_horizontal = 6
+size_flags_horizontal = 4
 size_flags_vertical = 4
-texture_normal = ExtResource("3_6bbyd")
-texture_pressed = ExtResource("4_1tl5w")
-texture_hover = ExtResource("5_kec5h")
-stretch_mode = 0
+texture_normal = SubResource("AtlasTexture_pill_n")
+texture_pressed = SubResource("AtlasTexture_pill_p")
+texture_hover = SubResource("AtlasTexture_pill_h")
+ignore_texture_size = true
+stretch_mode = 5
 
 [node name="Label" type="Label" parent="TextureRect/MarginContainer/HBoxContainer/MainMenu" unique_id=372698540]
 layout_mode = 1
-anchors_preset = 8
-anchor_left = 0.5
-anchor_top = 0.5
-anchor_right = 0.5
-anchor_bottom = 0.5
-offset_left = -20.0
-offset_top = -6.0
-offset_right = 20.0
-offset_bottom = 6.0
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
+theme_override_font_sizes/font_size = 26
 text = "Home"
 horizontal_alignment = 1
 vertical_alignment = 1
 
 [node name="Restart" type="TextureButton" parent="TextureRect/MarginContainer/HBoxContainer" unique_id=197771708]
-custom_minimum_size = Vector2(96, 96)
+custom_minimum_size = Vector2(104, 55)
 layout_mode = 2
-size_flags_horizontal = 10
+size_flags_horizontal = 4
 size_flags_vertical = 4
-texture_normal = ExtResource("3_6bbyd")
-texture_pressed = ExtResource("4_1tl5w")
-texture_hover = ExtResource("5_kec5h")
-stretch_mode = 0
+texture_normal = SubResource("AtlasTexture_pill_n")
+texture_pressed = SubResource("AtlasTexture_pill_p")
+texture_hover = SubResource("AtlasTexture_pill_h")
+ignore_texture_size = true
+stretch_mode = 5
 
 [node name="Label" type="Label" parent="TextureRect/MarginContainer/HBoxContainer/Restart" unique_id=24925775]
 layout_mode = 1
-anchors_preset = 8
-anchor_left = 0.5
-anchor_top = 0.5
-anchor_right = 0.5
-anchor_bottom = 0.5
-offset_left = -20.0
-offset_top = -6.0
-offset_right = 20.0
-offset_bottom = 6.0
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
+theme_override_font_sizes/font_size = 26
 text = "Restart"
 horizontal_alignment = 1
 vertical_alignment = 1

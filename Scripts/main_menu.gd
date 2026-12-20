@@ -3,10 +3,11 @@ extends Control
 class_name MainMenu
 
 @onready var play: TextureButton = $VBoxContainer/Play
-@onready var hub: TextureButton = $VBoxContainer/Hub
-@onready var hub_label: Label = $VBoxContainer/Hub/Label
-@onready var high_scores: TextureButton = $VBoxContainer/HighScores
-@onready var exit: TextureButton = $VBoxContainer/Exit
+@onready var hub: TextureButton = $VBoxContainer/GridContainer/Hub
+@onready var hub_label: Label = $VBoxContainer/GridContainer/Hub/Label
+@onready var high_scores: TextureButton = $VBoxContainer/GridContainer/HighScores
+@onready var settings: TextureButton = $VBoxContainer/GridContainer/Settings
+@onready var exit: TextureButton = $VBoxContainer/GridContainer/Exit
 @onready var status_label: Label = $StatusLabel
 
 func _ready() -> void:
