@@ -26,11 +26,11 @@ Guide your bat through narrow, towering cave cliffs in Tappy Bat — a fast, cri
 Tap to flap, thread the gap, and stay airborne as the cavern speeds up and tightens. Every 10 points plunges the cave deeper into darkness — leaving your bat's warm glow and echolocation sonar pulses to light the path ahead.
 
 FEATURES
-• Pure One-Tap Arcade Controls: Instant, responsive tapping with crisp pixel-art visuals, echolocation sonar pulses, and haptic feedback.
+• Pure One-Tap Arcade Controls: Instant, responsive tapping with smooth high-refresh-rate (90/120Hz) physics-interpolated flight, echolocation sonar pulses, and haptic feedback.
 • 6 Dynamic Cave Biomes: Smoothly crossfade through Dusk Cavern, Amethyst Grotto, Bioluminescent Hollow, Crimson Abyss, Frozen Cavern, and Golden Catacombs every 20 points, with ambient biome particles and moving cliffs past score 30.
 • Shield Orbs & Clean Swoop Streaks: Collect rare glowing Shield Orbs past score 20 for a protective pixel-art bubble, and chain 3 centered Clean Swoop passes for a bonus Firefly.
 • Daily Streaks, Missions, Fireflies & 9 Bat Skins: Collect glowing Fireflies, complete 3 rotating daily missions, unlock 15 milestone badges, and customize your bat with 9 pixel-art skins.
-• Warm Dark Cave Audio: Soft low-pass SFX and 7 ambient cave tracks, with Music/SFX sliders, Next Track skip, and Haptics toggle in the pause menu.
+• Warm Dark Cave Audio: Soft low-pass SFX and 7 ambient cave tracks, with Music/SFX sliders, Next Song skip, and Haptics toggle in the dedicated Settings menu (reachable from Main Menu or Pause).
 • Milestone Ranks & Local Top 5 Leaderboard: Climb from BRONZE (10+) and SILVER (25+) to GOLD (50+) and MASTER (100+).
 • 100% Offline & Ad-Free: No ads, no in-app purchases, no internet required, and zero data collection.
 
@@ -40,10 +40,10 @@ How far can you fly before the cave catches you?
 ### Release Notes — `v1.4.4` (max 500 chars)
 ```text
 v1.4.4
-• 6 dynamic pixel-art cave biomes with smooth crossfades, ambient particles & moving cliffs past score 30.
-• Shield Orbs (glowing protective bubble past score 20) & Clean Swoop streaks for bonus Fireflies.
-• 9 pixel-art bat skins, Firefly collectibles, daily streaks, 3 daily missions & 15 badges.
-• Warm zero-latency SFX, 7 dark cave tracks, pause-menu track skip/haptics toggle & smoother flight physics.
+• Refreshed pixel-art UI & new dedicated Settings menu (Music/SFX sliders, track skip, haptics).
+• Smoother single-pass biome crossfades & high-refresh-rate (90/120Hz) physics interpolation.
+• 6 dynamic cave biomes, Shield Orbs, Clean Swoop streaks & moving cliffs past score 30.
+• 9 pixel-art bat skins, Fireflies, daily streaks, 3 daily missions & 15 badges.
 ```
 
 ---

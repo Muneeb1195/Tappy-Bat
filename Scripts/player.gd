@@ -25,6 +25,7 @@ var tween : Tween
 var _pulse_tween : Tween
 var first_jump : bool = false
 var _is_dying : bool = false
+var _base_x : float = 0.0
 var _base_y : float = 0.0
 var has_shield : bool = false
 var _invuln_timer : float = 0.0
@@ -33,6 +34,7 @@ var debug_god_mode : bool = false
 var debug_tiny_hitbox : bool = false
 
 func _ready() -> void:
+	_base_x = position.x
 	_base_y = position.y
 	_setup_shield_bubble()
 	apply_skin(GameManager.get_skin_data())
@@ -92,12 +94,20 @@ func _physics_process(delta: float) -> void:
 			_death(delta)
 		_:
 			push_warning("Unknown player state: %s" % state)
+	if state != States.DEATH:
+		velocity.x = 0.0
 	move_and_slide()
+	if state != States.DEATH:
+		position.x = move_toward(position.x, _base_x, 260.0 * delta)
 	if _invuln_timer > 0.0:
 		_invuln_timer -= delta
+		if position.y > 124.0:
+			position.y = 124.0
+			velocity.y = minf(velocity.y, -220.0)
 		if _invuln_timer <= 0.0:
 			_invuln_timer = 0.0
 			player_sprite.modulate.a = 1.0
+			set_collision_mask_value(1, true)
 		else:
 			player_sprite.modulate.a = 0.45 if fmod(_invuln_timer * 18.0, 2.0) < 1.0 else 1.0
 	if state != States.DEATH:
@@ -115,10 +125,12 @@ func _check_collision() -> void:
 		var collider : Object = collision_info.get_collider()
 		if collider is CollisionObject2D and ((collider as CollisionObject2D).collision_layer & 1) != 0 and state != States.DEATH:
 			if debug_god_mode:
+				velocity.x = 0.0
 				if collision_info.get_normal().y < -0.3:
 					velocity.y = -180.0
 				return
 			if _invuln_timer > 0.0:
+				velocity.x = 0.0
 				if collision_info.get_normal().y < -0.3:
 					velocity.y = -220.0
 				return
@@ -127,6 +139,8 @@ func _check_collision() -> void:
 				if _shield_bubble != null:
 					_shield_bubble.visible = false
 				_invuln_timer = 0.85
+				set_collision_mask_value(1, false)
+				velocity.x = 0.0
 				velocity.y = -220.0
 				state = States.JUMP
 				jump_timer.start()

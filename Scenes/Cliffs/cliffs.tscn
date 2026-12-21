@@ -18,7 +18,9 @@ collision_mask = 2
 texture_filter = 2
 material = ExtResource("4_pxmat")
 texture = ExtResource("2_qs73t")
-offset = Vector2(0, -151)
+offset = Vector2(-16, -151)
+region_enabled = true
+region_rect = Rect2(88, 0, 112, 320)
 
 [node name="CollisionPolygon2D" type="CollisionPolygon2D" parent="Top" unique_id=546933163]
 position = Vector2(0, -119.5)
@@ -31,7 +33,9 @@ collision_mask = 2
 texture_filter = 2
 material = ExtResource("4_pxmat")
 texture = ExtResource("3_hd3al")
-offset = Vector2(0, 151)
+offset = Vector2(-16, 151)
+region_enabled = true
+region_rect = Rect2(88, 0, 112, 320)
 
 [node name="CollisionPolygon2D" type="CollisionPolygon2D" parent="Bottom" unique_id=599892377]
 position = Vector2(0, 119.5)

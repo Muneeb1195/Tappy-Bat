@@ -25,7 +25,7 @@ script = ExtResource("2_settings")
 [node name="ContentVBox" type="VBoxContainer" parent="TextureRect/MarginContainer" index="0"]
 layout_mode = 2
 size_flags_vertical = 0
-theme_override_constants/separation = 12
+theme_override_constants/separation = 6
 
 [node name="TitleLabel" type="Label" parent="TextureRect/MarginContainer/ContentVBox" index="0"]
 layout_mode = 2
@@ -108,7 +108,7 @@ alignment = 1
 
 [node name="NextTrackButton" type="TextureButton" parent="TextureRect/MarginContainer/ContentVBox/ButtonsRow" index="0"]
 unique_name_in_owner = true
-custom_minimum_size = Vector2(128, 60)
+custom_minimum_size = Vector2(116, 51)
 layout_mode = 2
 texture_normal = SubResource("AtlasTexture_pill_n")
 texture_pressed = SubResource("AtlasTexture_pill_p")
@@ -130,7 +130,7 @@ vertical_alignment = 1
 
 [node name="HapticsButton" type="TextureButton" parent="TextureRect/MarginContainer/ContentVBox/ButtonsRow" index="1"]
 unique_name_in_owner = true
-custom_minimum_size = Vector2(128, 60)
+custom_minimum_size = Vector2(116, 51)
 layout_mode = 2
 texture_normal = SubResource("AtlasTexture_pill_n")
 texture_pressed = SubResource("AtlasTexture_pill_p")

@@ -21,6 +21,9 @@ repeat_times = 3
 texture_filter = 2
 material = ExtResource("2_pxmat")
 texture = ExtResource("1_2swj7")
+offset = Vector2(0, 184)
+region_enabled = true
+region_rect = Rect2(0, 368, 270, 112)
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="." unique_id=1678577297]
 position = Vector2(0, 150)
