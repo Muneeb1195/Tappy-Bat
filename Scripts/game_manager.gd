@@ -356,6 +356,9 @@ func record_run_end(final_score : int) -> void:
 		_try_unlock_badge("runs_10")
 	if total_r >= 50:
 		_try_unlock_badge("runs_50")
+	if final_score > 0 and PlayGames is PlayGamesManager:
+		var pg : PlayGamesManager = PlayGames
+		pg.submit_score(final_score)
 	save_game()
 
 func _advance_missions(m_type : String, amount : int, is_max_value : bool) -> void:

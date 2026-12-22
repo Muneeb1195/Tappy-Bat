@@ -29,6 +29,8 @@ GameManager="*res://Globals/GameManager/game_manager.tscn"
 _fade_to="*res://Globals/fade.tscn"
 Audio="*res://Globals/Audio_Manager/audio_manager.tscn"
 Ads="*res://Globals/Ad_Manager/ad_manager.tscn"
+GodotPlayGameServices="*res://addons/GodotPlayGameServices/scripts/autoloads/godot_play_game_services.gd"
+PlayGames="*res://Globals/PlayGames_Manager/play_games_manager.tscn"
 
 [debug]
 
@@ -92,6 +94,10 @@ Jump={
 [input_devices]
 
 pointing/emulate_touch_from_mouse=true
+
+[editor_plugins]
+
+enabled=PackedStringArray("res://addons/GodotPlayGameServices/plugin.cfg")
 
 [layer_names]
 

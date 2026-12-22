@@ -18,10 +18,11 @@ var _current_up_tex : Texture2D
 var _current_down_tex : Texture2D
 
 func _ready() -> void:
+	spawn_timer.one_shot = true
 	spawn_timer.timeout.connect(spawn_cliffs)
 
 func start_spawning_cliffs() -> void:
-	spawn_timer.start()
+	spawn_timer.start(1.1)
 
 func stop_spawning_cliffs() -> void:
 	spawn_timer.stop()
@@ -63,7 +64,7 @@ func spawn_cliffs() -> void:
 	if not is_equal_approx(max_cliff_speed, cliff_speed):
 		difficulty = clampf((current_speed - cliff_speed) / (max_cliff_speed - cliff_speed), 0.0, 1.0)
 	var speed_ratio : float = cliff_speed / current_speed if not is_zero_approx(current_speed) else 1.0
-	spawn_timer.wait_time = randf_range(1.65, 2.15) * speed_ratio
+	spawn_timer.start(randf_range(1.65, 2.15) * speed_ratio)
 	var half_world_w : float = (get_viewport_rect().size.x / level.camera_2d.zoom.x) * 0.5
 	var spawn_x : float = maxf(half_world_w + 80.0, 200.0)
 

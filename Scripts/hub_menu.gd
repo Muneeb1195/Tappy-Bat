@@ -2,7 +2,7 @@ extends Control
 
 class_name HubMenu
 
-@onready var back_button : TextureButton = $TextureRect/MarginContainer/HBoxContainer/ExitButton
+@onready var back_button : TextureButton = %BackButton
 @onready var header_label : Label = %HeaderLabel
 @onready var missions_tab : TextureButton = %MissionsTab
 @onready var skins_tab : TextureButton = %SkinsTab

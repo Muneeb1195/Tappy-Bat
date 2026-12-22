@@ -31,8 +31,8 @@ FEATURES
 • Shield Orbs & Clean Swoop Streaks: Collect rare glowing Shield Orbs past score 20 for a protective pixel-art bubble, and chain 3 centered Clean Swoop passes for a bonus Firefly.
 • Daily Streaks, Missions, Fireflies & 9 Bat Skins: Collect glowing Fireflies, complete 3 rotating daily missions, unlock 15 milestone badges, and customize your bat with 9 pixel-art skins.
 • Warm Dark Cave Audio: Soft low-pass SFX and 7 ambient cave tracks, with Music/SFX sliders, Next Song skip, and Haptics toggle in the dedicated Settings menu (reachable from Main Menu or Pause).
-• Milestone Ranks & Local Top 5 Leaderboard: Climb from BRONZE (10+) and SILVER (25+) to GOLD (50+) and MASTER (100+).
-• 100% Offline & Ad-Free: No ads, no in-app purchases, no internet required, and zero data collection.
+• Milestone Ranks & Leaderboards: Climb from BRONZE (10+) and SILVER (25+) to GOLD (50+) and MASTER (100+), with Local Top 5 and optional Google Play Games Global Leaderboards (All-Time, Weekly, Daily).
+• Playable Offline & Ad-Free: No ads, no in-app purchases, and full offline play — internet is only used for optional Google Play Leaderboards.
 
 How far can you fly before the cave catches you?
 ```
@@ -57,7 +57,7 @@ v1.4.5
 - **Privacy Policy URL (GitHub Pages):**
   `https://muneeb1195.github.io/Tappy-Bat/privacy-policy.html`
 - **Data Safety Form:**
-  - *Does your app collect or share any of the required user data types?* → **No**
+  - *Optional Google Play Games Services* (User ID / App activity for leaderboards — no ads or third-party tracking).
 - **Content Rating (IARC):**
   - Cartoon/fantasy violence: **No**
   - User interaction / sharing: **No**

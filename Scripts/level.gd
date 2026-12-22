@@ -21,6 +21,7 @@ class_name Level
 
 const POPUP_FONT : FontFile = preload("res://Assets/Fonts/Kenney Pixel.ttf")
 const PIXEL_ART_AA_MAT : ShaderMaterial = preload("res://Assets/Shaders/pixel_art_aa.tres")
+const SHIELD_BUBBLE_MAT : ShaderMaterial = preload("res://Assets/Shaders/shield_bubble.tres")
 const BIOME_CROSSFADE_SHADER : Shader = preload("res://Assets/Shaders/biome_crossfade.gdshader")
 
 const BIOMES : Array[Dictionary] = [
@@ -146,6 +147,59 @@ func _ready() -> void:
 	_apply_biome_particles(BIOMES[0])
 	_update_camera_zoom()
 	get_viewport().size_changed.connect(_update_camera_zoom)
+	call_deferred(&"_warmup_shaders")
+
+func _warmup_shaders() -> void:
+	var warmup : Node2D = Node2D.new()
+	warmup.position = Vector2.ZERO
+	warmup.z_index = -10
+	add_child(warmup)
+
+	var img : Image = Image.create_empty(4, 4, false, Image.FORMAT_RGBA8)
+	img.fill(Color.WHITE)
+	var tex : ImageTexture = ImageTexture.create_from_image(img)
+
+	var mats : Array[Material] = []
+	var bg_mat_val : Variant = _layer_mats.get(_parallax_bg)
+	if bg_mat_val is ShaderMaterial:
+		var bg_mat : ShaderMaterial = bg_mat_val
+		var next_tex : Texture2D = _get_tex(BIOMES[1], "bg")
+		if next_tex != null:
+			bg_mat.set_shader_parameter(&"next_tex", next_tex)
+		bg_mat.set_shader_parameter(&"mix_amount", 0.5)
+		mats.append(bg_mat)
+	mats.append(SHIELD_BUBBLE_MAT)
+	mats.append(PIXEL_ART_AA_MAT)
+	var add_mat : CanvasItemMaterial = CanvasItemMaterial.new()
+	add_mat.blend_mode = CanvasItemMaterial.BLEND_MODE_ADD
+	mats.append(add_mat)
+
+	for m : Material in mats:
+		var sp : Sprite2D = Sprite2D.new()
+		sp.texture = tex
+		sp.material = m
+		sp.modulate = Color(1.0, 1.0, 1.0, 0.01)
+		warmup.add_child(sp)
+
+	await get_tree().process_frame
+	if not is_inside_tree():
+		return
+
+	if is_instance_valid(player) and _last_light_step == 0:
+		player.bat_light.visible = true
+		player.bat_light.energy = 0.001
+	await get_tree().process_frame
+	if not is_inside_tree():
+		return
+
+	if is_instance_valid(player) and _last_light_step == 0:
+		player.bat_light.energy = 0.0
+		player.bat_light.visible = false
+	if bg_mat_val is ShaderMaterial:
+		var bg_mat_reset : ShaderMaterial = bg_mat_val
+		bg_mat_reset.set_shader_parameter(&"mix_amount", 0.0)
+	if is_instance_valid(warmup):
+		warmup.queue_free()
 
 func _exit_tree() -> void:
 	Engine.time_scale = 1.0
