@@ -43,9 +43,14 @@ class AndroidExportPlugin extends EditorExportPlugin:
 			print("Please add your game-id here: [Project > Export > Android > godot_play_game_services/game_id].")
 			return
 
-		var file := FileAccess.open("android/build/res/values/strings.xml", FileAccess.WRITE)
+		var values_dir := ProjectSettings.globalize_path("res://android/build/res/values")
+		DirAccess.make_dir_recursive_absolute(values_dir)
+		var file := FileAccess.open("res://android/build/res/values/strings.xml", FileAccess.WRITE)
+		if file == null:
+			printerr("[{plugin_name}] Failed to open [res://android/build/res/values/strings.xml] for writing.".format({"plugin_name": _plugin_name}))
+			return
 		file.store_string("<?xml version=\"1.0\" encoding=\"utf-8\"?><resources><string translatable=\"false\" name=\"game_services_project_id\">%s</string></resources>" % id)
-		[]
+		file.close()
 
 		print("[{plugin_name}] added game-id {id} to [values/strings.xml]".format({"plugin_name": _plugin_name, "id": id}))
 

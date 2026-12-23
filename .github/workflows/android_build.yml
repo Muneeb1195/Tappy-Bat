@@ -206,8 +206,17 @@ jobs:
       - name: Install Android Build Template
         run: |
           rm -rf android/build
-          mkdir -p builds
-          ./godot --headless --install-android-build-template --quit
+          mkdir -p builds android/build
+          TEMPLATES_DIR="$HOME/.local/share/godot/export_templates/${GODOT_VERSION}.stable"
+          unzip -q "$TEMPLATES_DIR/android_source.zip" -d android/build
+          touch android/build/.gdignore
+          mkdir -p android/build/res/values
+          cat <<'XML' > android/build/res/values/strings.xml
+          <?xml version="1.0" encoding="utf-8"?>
+          <resources>
+              <string translatable="false" name="game_services_project_id">889405582784</string>
+          </resources>
+          XML
 
       - name: Build arm64-v8a APK
         env:
