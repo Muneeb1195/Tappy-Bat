@@ -37,13 +37,13 @@ A fast-paced, one-tap pixel-art arcade game built with Godot 4.8. Guide your bat
 
 ### GitHub Actions & Slim Custom Engine Build
 
-Pushing a version tag (e.g. `v1.4.5`) triggers [android_build.yml](.github/workflows/android_build.yml):
+Pushing a version tag (e.g. `v1.4.6`) triggers [android_build.yml](.github/workflows/android_build.yml):
 
 1. **`build-templates` (cached):** Compiles slim 2D-only Godot `4.8-stable` Android release templates using [build/custom.py](build/custom.py), stripping 3D, Vulkan, Navigation, OpenXR, Multiplayer, Video, and unused modules (`optimize="size"`, `lto="full"`).
 2. **`release`:** Exports and signs `arm64-v8a` APK, `armeabi-v7a` APK, and the Google Play `Android-AAB` (`.aab`), then publishes them to GitHub Releases.
 
 ```bash
-git tag v1.4.5
+git tag v1.4.6
 git push origin main --tags
 ```
 

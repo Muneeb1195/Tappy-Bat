@@ -11,7 +11,7 @@ config_version=5
 [application]
 
 config/name="Tappy Bat"
-config/version="1.4.5"
+config/version="1.4.6"
 run/main_scene="res://Scenes/Level/level.tscn"
 config/features=PackedStringArray("4.8", "GL Compatibility")
 boot_splash/bg_color=Color(0, 0, 0, 1)
@@ -48,6 +48,10 @@ window/size/viewport_height=1170
 window/stretch/mode="viewport"
 window/stretch/aspect="expand"
 window/handheld/orientation=1
+
+[editor_plugins]
+
+enabled=PackedStringArray("res://addons/GodotPlayGameServices/plugin.cfg")
 
 [input]
 
@@ -94,10 +98,6 @@ Jump={
 [input_devices]
 
 pointing/emulate_touch_from_mouse=true
-
-[editor_plugins]
-
-enabled=PackedStringArray("res://addons/GodotPlayGameServices/plugin.cfg")
 
 [layer_names]
 
