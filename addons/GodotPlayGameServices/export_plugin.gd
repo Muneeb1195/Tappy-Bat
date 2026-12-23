@@ -43,6 +43,9 @@ class AndroidExportPlugin extends EditorExportPlugin:
 			print("Please add your game-id here: [Project > Export > Android > godot_play_game_services/game_id].")
 			return
 
+		var build_dir := ProjectSettings.globalize_path("res://android/build")
+		if not DirAccess.dir_exists_absolute(build_dir):
+			return
 		var values_dir := ProjectSettings.globalize_path("res://android/build/res/values")
 		DirAccess.make_dir_recursive_absolute(values_dir)
 		var file := FileAccess.open("res://android/build/res/values/strings.xml", FileAccess.WRITE)

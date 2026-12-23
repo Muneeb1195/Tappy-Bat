@@ -203,20 +203,19 @@ jobs:
       - name: Import Project
         run: ./godot --headless --import
 
-      - name: Install Android Build Template
+      - name: Prepare Android Template & GPGS App ID
         run: |
           rm -rf android/build
-          mkdir -p builds android/build
-          TEMPLATES_DIR="$HOME/.local/share/godot/export_templates/${GODOT_VERSION}.stable"
-          unzip -q "$TEMPLATES_DIR/android_source.zip" -d android/build
-          touch android/build/.gdignore
-          mkdir -p android/build/res/values
-          cat <<'XML' > android/build/res/values/strings.xml
+          mkdir -p builds /tmp/gpgs_res/res/values
+          cat <<'XML' > /tmp/gpgs_res/res/values/strings.xml
           <?xml version="1.0" encoding="utf-8"?>
           <resources>
               <string translatable="false" name="game_services_project_id">889405582784</string>
           </resources>
           XML
+          TEMPLATES_DIR="$HOME/.local/share/godot/export_templates/${GODOT_VERSION}.stable"
+          (cd /tmp/gpgs_res && zip -q "$TEMPLATES_DIR/android_source.zip" res/values/strings.xml)
+          rm -rf /tmp/gpgs_res
 
       - name: Build arm64-v8a APK
         env:
@@ -224,7 +223,7 @@ jobs:
           GODOT_ANDROID_KEYSTORE_RELEASE_USER: ${{ secrets.KEYSTORE_ALIAS }}
           GODOT_ANDROID_KEYSTORE_RELEASE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
         run: |
-          ./godot --headless --export-release "Android-arm64-v8a" "builds/${EXPORT_NAME}-${{ steps.ver.outputs.VERSION }}-arm64-v8a.apk"
+          ./godot --headless --install-android-build-template --export-release "Android-arm64-v8a" "builds/${EXPORT_NAME}-${{ steps.ver.outputs.VERSION }}-arm64-v8a.apk"
 
       - name: Build armeabi-v7a APK
         env:
