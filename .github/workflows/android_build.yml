@@ -235,29 +235,9 @@ jobs:
               "java.util.WeakHashMap",
           ]
 
-          METHODS = """
+          HELPER_METHODS = """
               private final Set<SurfaceView> hookedSurfaces =
                       Collections.newSetFromMap(new WeakHashMap<>());
-
-              @Override
-              protected void onResume() {
-                  super.onResume();
-                  applyHighRefreshRate();
-              }
-
-              @Override
-              public void onWindowFocusChanged(boolean hasFocus) {
-                  super.onWindowFocusChanged(hasFocus);
-                  if (hasFocus) {
-                      reapplyImmersiveMode(getWindow());
-                  }
-              }
-
-              @Override
-              public void onGodotMainLoopStarted() {
-                  super.onGodotMainLoopStarted();
-                  runOnUiThread(this::applyHighRefreshRate);
-              }
 
               private void reapplyImmersiveMode(Window window) {
                   if (window == null) {
@@ -382,6 +362,27 @@ jobs:
               }
           """
 
+          def inject_or_add_method(src: str, pattern: str, body_line, fallback_method: str) -> str:
+              m = re.search(pattern, src)
+              if m:
+                  depth = 1
+                  pos = m.end()
+                  while pos < len(src) and depth > 0:
+                      if src[pos] == '{':
+                          depth += 1
+                      elif src[pos] == '}':
+                          depth -= 1
+                      pos += 1
+                  if depth != 0:
+                      raise SystemExit(f"ERROR: unbalanced braces while patching {pattern}")
+                  close_pos = pos - 1
+                  line = body_line(m) if callable(body_line) else body_line
+                  return src[:close_pos] + f"        {line}\n    " + src[close_pos:]
+              last_brace = src.rfind('}')
+              if last_brace == -1:
+                  raise SystemExit("ERROR: closing brace not found in GodotApp.java")
+              return src[:last_brace] + fallback_method + "\n" + src[last_brace:]
+
           def patch_godot_app(src: str) -> str:
               # 1. Insert missing imports right after package declaration
               pkg_m = re.search(r'(package\s+[\w.]+;\s*)', src)
@@ -392,40 +393,67 @@ jobs:
                   insert_at = pkg_m.end()
                   src = src[:insert_at] + "\n" + "\n".join(missing) + "\n" + src[insert_at:]
 
-              # 2. Inject applyHighRefreshRate(); at end of onCreate(...) if present, else add onCreate
-              oc_m = re.search(r'\bpublic\s+void\s+onCreate\s*\([^)]*\)\s*\{', src)
-              if oc_m:
-                  depth = 1
-                  pos = oc_m.end()
-                  while pos < len(src) and depth > 0:
-                      if src[pos] == '{':
-                          depth += 1
-                      elif src[pos] == '}':
-                          depth -= 1
-                      pos += 1
-                  if depth != 0:
-                      raise SystemExit("ERROR: unbalanced braces in onCreate")
-                  close_pos = pos - 1
-                  src = src[:close_pos] + "        applyHighRefreshRate();\n    " + src[close_pos:]
-              else:
+              # 2. Inject or add each lifecycle hook without creating duplicate methods
+              if not re.search(r'\b(?:public|protected)\s+void\s+onCreate\s*\([^)]*\)\s*\{', src):
                   if "import android.os.Bundle;" not in src:
                       pkg_m = re.search(r'(package\s+[\w.]+;\s*)', src)
                       src = src[:pkg_m.end()] + "\nimport android.os.Bundle;\n" + src[pkg_m.end():]
-                  on_create_stub = """
+              src = inject_or_add_method(
+                  src,
+                  r'\b(?:public|protected)\s+void\s+onCreate\s*\([^)]*\)\s*\{',
+                  "applyHighRefreshRate();",
+                  """
               @Override
               public void onCreate(Bundle savedInstanceState) {
                   super.onCreate(savedInstanceState);
                   applyHighRefreshRate();
               }
-          """
-                  last_brace = src.rfind('}')
-                  src = src[:last_brace] + on_create_stub + "\n" + src[last_brace:]
+          """,
+              )
+              src = inject_or_add_method(
+                  src,
+                  r'\b(?:public|protected)\s+void\s+onResume\s*\([^)]*\)\s*\{',
+                  "applyHighRefreshRate();",
+                  """
+              @Override
+              protected void onResume() {
+                  super.onResume();
+                  applyHighRefreshRate();
+              }
+          """,
+              )
+              src = inject_or_add_method(
+                  src,
+                  r'\b(?:public|protected)\s+void\s+onGodotMainLoopStarted\s*\([^)]*\)\s*\{',
+                  "runOnUiThread(this::applyHighRefreshRate);",
+                  """
+              @Override
+              public void onGodotMainLoopStarted() {
+                  super.onGodotMainLoopStarted();
+                  runOnUiThread(this::applyHighRefreshRate);
+              }
+          """,
+              )
+              src = inject_or_add_method(
+                  src,
+                  r'\b(?:public|protected)\s+void\s+onWindowFocusChanged\s*\(\s*boolean\s+(\w+)\s*\)\s*\{',
+                  lambda m: f"if ({m.group(1)}) {{ reapplyImmersiveMode(getWindow()); }}",
+                  """
+              @Override
+              public void onWindowFocusChanged(boolean hasFocus) {
+                  super.onWindowFocusChanged(hasFocus);
+                  if (hasFocus) {
+                      reapplyImmersiveMode(getWindow());
+                  }
+              }
+          """,
+              )
 
               # 3. Insert helper methods before the final closing brace of the class
               last_brace = src.rfind('}')
               if last_brace == -1:
                   raise SystemExit("ERROR: closing brace not found in GodotApp.java")
-              src = src[:last_brace] + METHODS + "\n" + src[last_brace:]
+              src = src[:last_brace] + HELPER_METHODS + "\n" + src[last_brace:]
               return src
 
           zip_path = sys.argv[1]
