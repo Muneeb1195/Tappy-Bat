@@ -93,10 +93,16 @@ animations = [{
 }, {
 "duration": 1.0,
 "texture": SubResource("AtlasTexture_j0y15")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_1kiuw")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_n4qem")
 }],
 "loop": 1,
 "name": &"Flying",
-"speed": 10.0
+"speed": 18.0
 }, {
 "frames": [{
 "duration": 1.0,

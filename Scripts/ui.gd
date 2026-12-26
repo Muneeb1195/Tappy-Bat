@@ -231,9 +231,9 @@ func _apply_safe_area() -> void:
 	if OS.get_name() == "Android" and (inset_top > 0 or cutout_bottom > 0):
 		status_bar_h = maxi(48, maxi(inset_top, cutout_bottom))
 
-	var row_h : int = 48 if status_bar_h >= 54 else clampi(status_bar_h - 6, 40, 48)
-	var row_top : int = maxi(2, roundi(float(status_bar_h - row_h) * 0.5))
-	var shadow_h : int = maxi(status_bar_h, row_top + row_h + 4)
+	var row_h : int = 60
+	var row_top : int = maxi(6, roundi(float(status_bar_h - row_h) * 0.5))
+	var shadow_h : int = maxi(status_bar_h, row_top + row_h + 10)
 
 	var corner_x : int = 12
 	if OS.get_name() == "Android" and inset_top > 0:
@@ -243,8 +243,8 @@ func _apply_safe_area() -> void:
 	var right_pad : int = maxi(corner_x, inset_right)
 
 	var pause_w : float = roundf(float(row_h) * (32.0 / 17.0))
-	var points_w : float = 104.0
-	var ff_w : float = 96.0
+	var points_w : float = 88.0
+	var ff_w : float = 104.0
 
 	var pause_left : float = float(left_pad)
 	var points_right : float = hud_w - float(right_pad)
@@ -258,12 +258,14 @@ func _apply_safe_area() -> void:
 		elif c_mid > hud_w * 0.67:
 			points_right = minf(points_right, c.position.x - 8.0)
 		else:
-			var left_gap : float = c.position.x - (pause_left + pause_w)
-			var right_gap : float = (points_right - points_w) - c.end.x
-			if left_gap >= right_gap:
-				ff_center_x = (pause_left + pause_w) + left_gap * 0.5
+			var right_slot_left : float = c.end.x + 8.0
+			var right_slot_right : float = points_right - points_w - 8.0
+			if right_slot_right - right_slot_left >= 64.0:
+				ff_center_x = maxf(right_slot_left + ff_w * 0.5, right_slot_right - ff_w * 0.5)
 			else:
-				ff_center_x = c.end.x + right_gap * 0.5
+				var left_slot_left : float = pause_left + pause_w + 8.0
+				var left_slot_right : float = c.position.x - 8.0
+				ff_center_x = (left_slot_left + left_slot_right) * 0.5
 
 	var ff_min_center : float = pause_left + pause_w + 6.0 + ff_w * 0.5
 	var ff_max_center : float = points_right - points_w - 6.0 - ff_w * 0.5

@@ -213,34 +213,31 @@ jobs:
               <string translatable="false" name="game_services_project_id">889405582784</string>
           </resources>
           XML
-          cat <<'JAVA' > /tmp/GodotApp.java
-          package com.godot.game;
+          TEMPLATES_DIR="$HOME/.local/share/godot/export_templates/${GODOT_VERSION}.stable"
+          (cd /tmp/gpgs_res && zip -q "$TEMPLATES_DIR/android_source.zip" res/values/strings.xml)
+          python3 - "$TEMPLATES_DIR/android_source.zip" <<'PY'
+          import os, re, sys, zipfile
 
-          import android.os.Build;
-          import android.os.Bundle;
-          import android.view.Display;
-          import android.view.Surface;
-          import android.view.SurfaceHolder;
-          import android.view.SurfaceView;
-          import android.view.View;
-          import android.view.ViewGroup;
-          import android.view.Window;
-          import android.view.WindowManager;
-          import java.util.Collections;
-          import java.util.Set;
-          import java.util.WeakHashMap;
-          import org.godotengine.godot.GodotActivity;
+          IMPORTS = [
+              "android.os.Build",
+              "android.view.Display",
+              "android.view.Surface",
+              "android.view.SurfaceHolder",
+              "android.view.SurfaceView",
+              "android.view.View",
+              "android.view.ViewGroup",
+              "android.view.Window",
+              "android.view.WindowInsets",
+              "android.view.WindowInsetsController",
+              "android.view.WindowManager",
+              "java.util.Collections",
+              "java.util.Set",
+              "java.util.WeakHashMap",
+          ]
 
-          public class GodotApp extends GodotActivity {
+          METHODS = """
               private final Set<SurfaceView> hookedSurfaces =
                       Collections.newSetFromMap(new WeakHashMap<>());
-
-              @Override
-              public void onCreate(Bundle savedInstanceState) {
-                  setTheme(R.style.GodotAppMainTheme);
-                  super.onCreate(savedInstanceState);
-                  applyHighRefreshRate();
-              }
 
               @Override
               protected void onResume() {
@@ -249,9 +246,46 @@ jobs:
               }
 
               @Override
+              public void onWindowFocusChanged(boolean hasFocus) {
+                  super.onWindowFocusChanged(hasFocus);
+                  if (hasFocus) {
+                      reapplyImmersiveMode(getWindow());
+                  }
+              }
+
+              @Override
               public void onGodotMainLoopStarted() {
                   super.onGodotMainLoopStarted();
                   runOnUiThread(this::applyHighRefreshRate);
+              }
+
+              private void reapplyImmersiveMode(Window window) {
+                  if (window == null) {
+                      return;
+                  }
+                  try {
+                      if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
+                          window.setDecorFitsSystemWindows(false);
+                          WindowInsetsController controller = window.getInsetsController();
+                          if (controller != null) {
+                              controller.hide(WindowInsets.Type.statusBars() | WindowInsets.Type.navigationBars());
+                              controller.setSystemBarsBehavior(WindowInsetsController.BEHAVIOR_SHOW_TRANSIENT_BARS_BY_SWIPE);
+                          }
+                      } else {
+                          View decor = window.getDecorView();
+                          if (decor != null) {
+                              decor.setSystemUiVisibility(
+                                  View.SYSTEM_UI_FLAG_LAYOUT_STABLE
+                                  | View.SYSTEM_UI_FLAG_LAYOUT_HIDE_NAVIGATION
+                                  | View.SYSTEM_UI_FLAG_LAYOUT_FULLSCREEN
+                                  | View.SYSTEM_UI_FLAG_HIDE_NAVIGATION
+                                  | View.SYSTEM_UI_FLAG_FULLSCREEN
+                                  | View.SYSTEM_UI_FLAG_IMMERSIVE_STICKY
+                              );
+                          }
+                      }
+                  } catch (Throwable ignored) {
+                  }
               }
 
               private void applyHighRefreshRate() {
@@ -278,9 +312,13 @@ jobs:
                           }
                       }
                       WindowManager.LayoutParams lp = window.getAttributes();
-                      lp.preferredDisplayModeId = bestMode.getModeId();
-                      lp.preferredRefreshRate = bestRate;
-                      window.setAttributes(lp);
+                      if (lp.preferredDisplayModeId != bestMode.getModeId()
+                              || lp.preferredRefreshRate != bestRate) {
+                          lp.preferredDisplayModeId = bestMode.getModeId();
+                          lp.preferredRefreshRate = bestRate;
+                          window.setAttributes(lp);
+                      }
+                      reapplyImmersiveMode(window);
 
                       View decor = window.getDecorView();
                       if (decor != null) {
@@ -342,31 +380,72 @@ jobs:
                   } catch (Throwable ignored) {
                   }
               }
-          }
-          JAVA
-          TEMPLATES_DIR="$HOME/.local/share/godot/export_templates/${GODOT_VERSION}.stable"
-          (cd /tmp/gpgs_res && zip -q "$TEMPLATES_DIR/android_source.zip" res/values/strings.xml)
-          python3 - "$TEMPLATES_DIR/android_source.zip" /tmp/GodotApp.java <<'PY'
-          import sys, zipfile
-          zip_path, java_path = sys.argv[1], sys.argv[2]
-          with open(java_path, "rb") as jf:
-              new_java = jf.read()
+          """
+
+          def patch_godot_app(src: str) -> str:
+              # 1. Insert missing imports right after package declaration
+              pkg_m = re.search(r'(package\s+[\w.]+;\s*)', src)
+              if not pkg_m:
+                  raise SystemExit("ERROR: package declaration not found in GodotApp.java")
+              missing = [f"import {imp};" for imp in IMPORTS if f"import {imp};" not in src]
+              if missing:
+                  insert_at = pkg_m.end()
+                  src = src[:insert_at] + "\n" + "\n".join(missing) + "\n" + src[insert_at:]
+
+              # 2. Inject applyHighRefreshRate(); at end of onCreate(...) if present, else add onCreate
+              oc_m = re.search(r'\bpublic\s+void\s+onCreate\s*\([^)]*\)\s*\{', src)
+              if oc_m:
+                  depth = 1
+                  pos = oc_m.end()
+                  while pos < len(src) and depth > 0:
+                      if src[pos] == '{':
+                          depth += 1
+                      elif src[pos] == '}':
+                          depth -= 1
+                      pos += 1
+                  if depth != 0:
+                      raise SystemExit("ERROR: unbalanced braces in onCreate")
+                  close_pos = pos - 1
+                  src = src[:close_pos] + "        applyHighRefreshRate();\n    " + src[close_pos:]
+              else:
+                  if "import android.os.Bundle;" not in src:
+                      pkg_m = re.search(r'(package\s+[\w.]+;\s*)', src)
+                      src = src[:pkg_m.end()] + "\nimport android.os.Bundle;\n" + src[pkg_m.end():]
+                  on_create_stub = """
+              @Override
+              public void onCreate(Bundle savedInstanceState) {
+                  super.onCreate(savedInstanceState);
+                  applyHighRefreshRate();
+              }
+          """
+                  last_brace = src.rfind('}')
+                  src = src[:last_brace] + on_create_stub + "\n" + src[last_brace:]
+
+              # 3. Insert helper methods before the final closing brace of the class
+              last_brace = src.rfind('}')
+              if last_brace == -1:
+                  raise SystemExit("ERROR: closing brace not found in GodotApp.java")
+              src = src[:last_brace] + METHODS + "\n" + src[last_brace:]
+              return src
+
+          zip_path = sys.argv[1]
           tmp_zip = zip_path + ".tmp"
           replaced = False
           with zipfile.ZipFile(zip_path, "r") as zin, zipfile.ZipFile(tmp_zip, "w", zipfile.ZIP_DEFLATED) as zout:
               for item in zin.infolist():
                   if item.filename.endswith("com/godot/game/GodotApp.java"):
-                      zout.writestr(item, new_java)
+                      orig = zin.read(item.filename).decode("utf-8")
+                      patched = patch_godot_app(orig)
+                      zout.writestr(item, patched.encode("utf-8"))
                       replaced = True
-                      print(f"Patched {item.filename}")
+                      print(f"Patched {item.filename} (preserved original template)")
                   else:
                       zout.writestr(item, zin.read(item.filename))
-          import os
           os.replace(tmp_zip, zip_path)
           if not replaced:
               raise SystemExit("ERROR: com/godot/game/GodotApp.java not found in android_source.zip")
           PY
-          rm -rf /tmp/gpgs_res /tmp/GodotApp.java
+          rm -rf /tmp/gpgs_res
 
       - name: Build arm64-v8a APK
         env:

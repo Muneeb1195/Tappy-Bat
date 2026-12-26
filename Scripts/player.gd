@@ -23,6 +23,7 @@ const SHIELD_MAT : ShaderMaterial = preload("res://Assets/Shaders/shield_bubble.
 
 var tween : Tween
 var _pulse_tween : Tween
+var _flap_scale_tween : Tween
 var first_jump : bool = false
 var _is_dying : bool = false
 var _base_x : float = 0.0
@@ -69,10 +70,18 @@ func _unhandled_input(event: InputEvent) -> void:
 	if ui.get_input and state != States.DEATH and event.is_action_pressed(&"Jump"):
 		state = States.JUMP
 		jump_timer.start()
+		player_sprite.frame = 0
+		player_sprite.play(&"Flying")
+		if _flap_scale_tween != null and _flap_scale_tween.is_valid():
+			_flap_scale_tween.kill()
+		player_sprite.scale = Vector2(1.16, 0.86)
+		_flap_scale_tween = create_tween().set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_OUT)
+		_flap_scale_tween.tween_property(player_sprite, "scale", Vector2(0.94, 1.08), 0.06)
+		_flap_scale_tween.tween_property(player_sprite, "scale", Vector2.ONE, 0.10)
 		Audio.play_fly()
 		flap_particles.restart()
 		flap_particles.emitting = true
-		Audio.vibrate(15, 0.3)
+		Audio.vibrate(8, 0.18)
 
 func _physics_process(delta: float) -> void:
 	match state:
@@ -153,13 +162,14 @@ func _check_collision() -> void:
 			state = States.DEATH
 
 func _jump(delta : float) -> void:
-	player_sprite.play("Flying")
+	if player_sprite.animation != &"Flying":
+		player_sprite.play(&"Flying")
 	rotation = rotate_toward(rotation, -(PI/4), 20 * delta)
 	velocity.y = lerpf(velocity.y, jump_force, 1.0 - exp(-20.0 * delta))
 
 func _fall_down(delta : float) -> void:
-	if player_sprite.animation == "Flying" and player_sprite.frame == 3:
-		player_sprite.play("Idle")
+	if player_sprite.animation == &"Flying" and player_sprite.frame == 5:
+		player_sprite.play(&"Idle")
 	rotation = rotate_toward(rotation, (PI/3), 2 * delta)
 	velocity.y = lerpf(velocity.y, gravity, 1.0 - exp(-1.5 * delta))
 
