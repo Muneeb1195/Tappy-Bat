@@ -47,11 +47,13 @@ func apply_hud_layout(
 	top_shadow.offset_top = 0.0
 	top_shadow.offset_bottom = float(shadow_h)
 
-	pause.custom_minimum_size = Vector2(float(pause_w), float(row_h))
+	var pause_h : int = row_h - 2
+	var pause_top : int = row_top + 1
+	pause.custom_minimum_size = Vector2(float(pause_w), float(pause_h))
 	pause.offset_left = float(pause_left)
 	pause.offset_right = float(pause_left + pause_w)
-	pause.offset_top = float(row_top)
-	pause.offset_bottom = float(row_top + row_h)
+	pause.offset_top = float(pause_top)
+	pause.offset_bottom = float(pause_top + pause_h)
 
 	var half_ff : int = roundi(float(ff_w) * 0.5)
 	firefly_box.offset_left = float(ff_center_x - half_ff)
@@ -61,8 +63,8 @@ func apply_hud_layout(
 
 	points.offset_right = float(-points_right_pad)
 	points.offset_left = float(-points_right_pad - points_w)
-	points.offset_top = float(row_top)
-	points.offset_bottom = float(row_top + row_h)
+	points.offset_top = float(row_top - 3)
+	points.offset_bottom = float(row_top + row_h - 3)
 
 	new_best_label.offset_top = float(shadow_h + 8)
 	new_best_label.offset_bottom = float(shadow_h + 48)

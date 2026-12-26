@@ -231,20 +231,22 @@ func _apply_safe_area() -> void:
 	if OS.get_name() == "Android" and (inset_top > 0 or cutout_bottom > 0):
 		status_bar_h = maxi(48, maxi(inset_top, cutout_bottom))
 
-	var row_h : int = 60
-	var row_top : int = maxi(6, roundi(float(status_bar_h - row_h) * 0.5))
-	var shadow_h : int = maxi(status_bar_h, row_top + row_h + 10)
-
 	var corner_x : int = 12
 	if OS.get_name() == "Android" and inset_top > 0:
 		corner_x = clampi(roundi(float(inset_top) * 0.35), 16, 28)
 
+	var row_h : int = 72
+	var row_top : int = 12
+	if OS.get_name() == "Android" and (inset_top > 0 or cutout_bottom > 0):
+		row_top = maxi(16, corner_x)
+	var shadow_h : int = maxi(status_bar_h, row_top + row_h + 16)
+
 	var left_pad : int = maxi(corner_x, inset_left)
 	var right_pad : int = maxi(corner_x, inset_right)
 
-	var pause_w : float = roundf(float(row_h) * (32.0 / 17.0))
-	var points_w : float = 88.0
-	var ff_w : float = 104.0
+	var pause_w : float = roundf(float(row_h - 2) * (32.0 / 17.0))
+	var points_w : float = 92.0
+	var ff_w : float = 112.0
 
 	var pause_left : float = float(left_pad)
 	var points_right : float = hud_w - float(right_pad)
