@@ -210,17 +210,10 @@ func _apply_safe_area() -> void:
 		inset_right = roundi(float(window_size.x - safe_area.end.x) * scale_x)
 		inset_bottom = roundi(float(window_size.y - safe_area.end.y) * scale_y)
 
-	# Keep MarginContainer top at 0 so InGameUI can sit inside the status-bar zone.
-	var corner_x : int = 10
-	var top_pad : int = 10
-	if OS.get_name() == "Android" and inset_top > 0:
-		corner_x = clampi(roundi(float(inset_top) * 0.35), 16, 28)
-		top_pad = clampi(roundi(float(inset_top) * 0.16), 8, 16)
-
-	var left_pad : int = maxi(corner_x, inset_left)
-	var right_pad : int = maxi(corner_x, inset_right)
-	var center_top : int = top_pad + 6
-
+	# Keep MarginContainer top at 0 so InGameUI sits inside the status-bar zone.
+	var hud_w : float = maxf(320.0, viewport_size.x - float(extra_x * 2))
+	var cutout_bottom : int = 0
+	var top_cutouts : Array[Rect2] = []
 	if window_size.x > 0 and window_size.y > 0:
 		var cutouts : Array[Rect2] = DisplayServer.get_display_cutouts()
 		for raw_c : Rect2 in cutouts:
@@ -231,15 +224,51 @@ func _apply_safe_area() -> void:
 				raw_c.size.y * scale_y
 			)
 			if c.position.y < viewport_size.y * 0.15 and c.size.x > 0.0 and c.size.y > 0.0:
-				if c.size.x > viewport_size.x * 0.45:
-					top_pad = maxi(top_pad, roundi(c.end.y) + 4)
-					center_top = top_pad + 6
-				elif c.end.x < viewport_size.x * 0.45:
-					left_pad = maxi(left_pad, roundi(c.end.x) + 8)
-				elif c.position.x > viewport_size.x * 0.55:
-					right_pad = maxi(right_pad, roundi(viewport_size.x - c.position.x) + 8)
-				else:
-					center_top = maxi(center_top, roundi(c.end.y) + 4)
+				top_cutouts.append(c)
+				cutout_bottom = maxi(cutout_bottom, roundi(c.end.y))
+
+	var status_bar_h : int = 64
+	if OS.get_name() == "Android" and (inset_top > 0 or cutout_bottom > 0):
+		status_bar_h = maxi(48, maxi(inset_top, cutout_bottom))
+
+	var row_h : int = 48 if status_bar_h >= 54 else clampi(status_bar_h - 6, 40, 48)
+	var row_top : int = maxi(2, roundi(float(status_bar_h - row_h) * 0.5))
+	var shadow_h : int = maxi(status_bar_h, row_top + row_h + 4)
+
+	var corner_x : int = 12
+	if OS.get_name() == "Android" and inset_top > 0:
+		corner_x = clampi(roundi(float(inset_top) * 0.35), 16, 28)
+
+	var left_pad : int = maxi(corner_x, inset_left)
+	var right_pad : int = maxi(corner_x, inset_right)
+
+	var pause_w : float = roundf(float(row_h) * (32.0 / 17.0))
+	var points_w : float = 104.0
+	var ff_w : float = 96.0
+
+	var pause_left : float = float(left_pad)
+	var points_right : float = hud_w - float(right_pad)
+	var ff_center_x : float = hud_w * 0.5
+
+	# Shift HUD items horizontally to avoid top cutouts without pushing them down.
+	for c : Rect2 in top_cutouts:
+		var c_mid : float = c.position.x + c.size.x * 0.5
+		if c_mid < hud_w * 0.33:
+			pause_left = maxf(pause_left, c.end.x + 8.0)
+		elif c_mid > hud_w * 0.67:
+			points_right = minf(points_right, c.position.x - 8.0)
+		else:
+			var left_gap : float = c.position.x - (pause_left + pause_w)
+			var right_gap : float = (points_right - points_w) - c.end.x
+			if left_gap >= right_gap:
+				ff_center_x = (pause_left + pause_w) + left_gap * 0.5
+			else:
+				ff_center_x = c.end.x + right_gap * 0.5
+
+	var ff_min_center : float = pause_left + pause_w + 6.0 + ff_w * 0.5
+	var ff_max_center : float = points_right - points_w - 6.0 - ff_w * 0.5
+	if ff_min_center <= ff_max_center:
+		ff_center_x = clampf(ff_center_x, ff_min_center, ff_max_center)
 
 	margin_container.add_theme_constant_override(&"margin_left", extra_x)
 	margin_container.add_theme_constant_override(&"margin_top", 0)
@@ -247,7 +276,18 @@ func _apply_safe_area() -> void:
 	margin_container.add_theme_constant_override(&"margin_bottom", maxi(corner_x + extra_y, inset_bottom))
 
 	if is_instance_valid(in_game_ui):
-		in_game_ui.apply_hud_insets(top_pad, left_pad, right_pad, center_top)
+		in_game_ui.apply_hud_layout(
+			row_top,
+			row_h,
+			roundi(pause_left),
+			roundi(pause_w),
+			roundi(ff_center_x),
+			roundi(ff_w),
+			roundi(hud_w - points_right),
+			roundi(points_w),
+			shadow_h,
+			extra_x
+		)
 
 func _notification(what: int) -> void:
 	match what:

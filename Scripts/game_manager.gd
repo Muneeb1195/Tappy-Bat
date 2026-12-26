@@ -22,7 +22,7 @@ const SKINS : Array[Dictionary] = [
 	{
 		"id": "golden_dusk",
 		"name": "Golden Dusk",
-		"cost": 15,
+		"cost": 60,
 		"bat_tex": "res://Assets/Player/Skins/golden_dusk/Bat.png",
 		"fly_tex": "res://Assets/Player/Skins/golden_dusk/Fly.png",
 		"death_tex": "res://Assets/Player/Skins/golden_dusk/Death.png",
@@ -33,7 +33,7 @@ const SKINS : Array[Dictionary] = [
 	{
 		"id": "amethyst",
 		"name": "Amethyst",
-		"cost": 30,
+		"cost": 150,
 		"bat_tex": "res://Assets/Player/Skins/amethyst/Bat.png",
 		"fly_tex": "res://Assets/Player/Skins/amethyst/Fly.png",
 		"death_tex": "res://Assets/Player/Skins/amethyst/Death.png",
@@ -44,7 +44,7 @@ const SKINS : Array[Dictionary] = [
 	{
 		"id": "frost_wing",
 		"name": "Frost Wing",
-		"cost": 45,
+		"cost": 300,
 		"bat_tex": "res://Assets/Player/Skins/frost_wing/Bat.png",
 		"fly_tex": "res://Assets/Player/Skins/frost_wing/Fly.png",
 		"death_tex": "res://Assets/Player/Skins/frost_wing/Death.png",
@@ -55,7 +55,7 @@ const SKINS : Array[Dictionary] = [
 	{
 		"id": "ember",
 		"name": "Ember Bat",
-		"cost": 60,
+		"cost": 500,
 		"bat_tex": "res://Assets/Player/Skins/ember/Bat.png",
 		"fly_tex": "res://Assets/Player/Skins/ember/Fly.png",
 		"death_tex": "res://Assets/Player/Skins/ember/Death.png",
@@ -66,7 +66,7 @@ const SKINS : Array[Dictionary] = [
 	{
 		"id": "phantom",
 		"name": "Phantom",
-		"cost": 80,
+		"cost": 850,
 		"bat_tex": "res://Assets/Player/Skins/phantom/Bat.png",
 		"fly_tex": "res://Assets/Player/Skins/phantom/Fly.png",
 		"death_tex": "res://Assets/Player/Skins/phantom/Death.png",
@@ -77,7 +77,7 @@ const SKINS : Array[Dictionary] = [
 	{
 		"id": "vampire_lord",
 		"name": "Vampire Lord",
-		"cost": 95,
+		"cost": 1250,
 		"bat_tex": "res://Assets/Player/Skins/vampire_lord/Bat.png",
 		"fly_tex": "res://Assets/Player/Skins/vampire_lord/Fly.png",
 		"death_tex": "res://Assets/Player/Skins/vampire_lord/Death.png",
@@ -88,7 +88,7 @@ const SKINS : Array[Dictionary] = [
 	{
 		"id": "sakura_night",
 		"name": "Sakura Night",
-		"cost": 110,
+		"cost": 1800,
 		"bat_tex": "res://Assets/Player/Skins/sakura_night/Bat.png",
 		"fly_tex": "res://Assets/Player/Skins/sakura_night/Fly.png",
 		"death_tex": "res://Assets/Player/Skins/sakura_night/Death.png",
@@ -99,7 +99,7 @@ const SKINS : Array[Dictionary] = [
 	{
 		"id": "cosmic_void",
 		"name": "Cosmic Void",
-		"cost": 130,
+		"cost": 2500,
 		"bat_tex": "res://Assets/Player/Skins/cosmic_void/Bat.png",
 		"fly_tex": "res://Assets/Player/Skins/cosmic_void/Fly.png",
 		"death_tex": "res://Assets/Player/Skins/cosmic_void/Death.png",
@@ -128,13 +128,14 @@ const BADGES : Array[Dictionary] = [
 ]
 
 const MISSION_POOL : Array[Dictionary] = [
-	{"type": "cliffs", "title": "Pass 20 cliffs", "target": 20, "reward": 3},
-	{"type": "cliffs", "title": "Pass 35 cliffs", "target": 35, "reward": 5},
-	{"type": "best_run", "title": "Reach score 10", "target": 10, "reward": 4},
-	{"type": "best_run", "title": "Reach score 20", "target": 20, "reward": 6},
-	{"type": "fireflies", "title": "Collect 5 Fireflies", "target": 5, "reward": 4},
-	{"type": "fireflies", "title": "Collect 10 Fireflies", "target": 10, "reward": 7},
-	{"type": "runs", "title": "Complete 3 flights", "target": 3, "reward": 3},
+	{"type": "cliffs", "title": "Pass 50 cliffs", "target": 50, "reward": 10},
+	{"type": "cliffs", "title": "Pass 120 cliffs", "target": 120, "reward": 20},
+	{"type": "best_run", "title": "Reach score 15", "target": 15, "reward": 10},
+	{"type": "best_run", "title": "Reach score 35", "target": 35, "reward": 25},
+	{"type": "fireflies", "title": "Collect 8 Fireflies", "target": 8, "reward": 12},
+	{"type": "fireflies", "title": "Collect 20 Fireflies", "target": 20, "reward": 25},
+	{"type": "runs", "title": "Complete 5 flights", "target": 5, "reward": 10},
+	{"type": "runs", "title": "Complete 12 flights", "target": 12, "reward": 20},
 ]
 
 var high_scores : Array[Array] = [["BOT 1", 10], ["BOT 2", 20], ["BOT 3", 30]]
@@ -253,7 +254,7 @@ func _check_daily_refresh() -> void:
 			streak_days = 1
 		best_streak = maxi(best_streak, streak_days)
 		last_play_date = today
-		var bonus : int = mini(1 + floori(float(streak_days) / 2.0), 5)
+		var bonus : int = mini(2 + streak_days, 10)
 		fireflies += bonus
 		daily_bonus_claimed_today = bonus
 		fireflies_changed.emit(fireflies)

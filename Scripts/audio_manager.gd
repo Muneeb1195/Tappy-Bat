@@ -39,7 +39,7 @@ var _current_track_idx : int = -1
 var _sfx_lpf : AudioEffectLowPassFilter
 var haptics_enabled : bool = true
 var high_res_enabled : bool = false
-var target_fps : int = 0
+var target_fps : int = 60
 var show_fps_counter : bool = false
 
 func _ready() -> void:
@@ -118,7 +118,7 @@ func load_audio_settings() -> void:
 	var high_res_val : Variant = config.get_value("graphics", "high_res", false)
 	if high_res_val is bool:
 		high_res_enabled = high_res_val
-	var fps_val : Variant = config.get_value("graphics", "target_fps", 0)
+	var fps_val : Variant = config.get_value("graphics", "target_fps", 60)
 	if fps_val is int:
 		target_fps = fps_val
 	elif fps_val is float:

@@ -1,4 +1,4 @@
-[gd_scene load_steps=14 format=3 uid="uid://h4lhs12hvb3t"]
+[gd_scene load_steps=16 format=3 uid="uid://h4lhs12hvb3t"]
 
 [ext_resource type="Script" uid="uid://dbcvg7rennaqm" path="res://Scripts/in_game_ui.gd" id="1_onokw"]
 [ext_resource type="Texture2D" uid="uid://dtsspwscwogj" path="res://Assets/UI/Rectangle.png" id="2_oa50y"]
@@ -7,20 +7,31 @@
 [ext_resource type="FontFile" uid="uid://dnic8o2f6k5lt" path="res://Assets/Fonts/Kenney Blocks.ttf" id="5_xsvxb"]
 [ext_resource type="Texture2D" path="res://Assets/UI/firefly_icon.png" id="6_ff_icon"]
 
+[sub_resource type="Gradient" id="Gradient_top_shadow"]
+offsets = PackedFloat32Array(0, 0.65, 1)
+colors = PackedColorArray(0.03, 0.02, 0.06, 0.72, 0.03, 0.02, 0.06, 0.35, 0.03, 0.02, 0.06, 0)
+
+[sub_resource type="GradientTexture2D" id="GradientTexture2D_top_shadow"]
+gradient = SubResource("Gradient_top_shadow")
+width = 1
+height = 32
+fill_from = Vector2(0.5, 0)
+fill_to = Vector2(0.5, 1)
+
 [sub_resource type="LabelSettings" id="LabelSettings_points"]
 font = ExtResource("5_xsvxb")
-font_size = 56
+font_size = 38
 font_color = Color(0.862745, 0.313726, 0.435294, 1)
-outline_size = 8
+outline_size = 6
 outline_color = Color(0.12, 0.08, 0.14, 1)
-shadow_size = 4
+shadow_size = 3
 shadow_color = Color(0, 0, 0, 0.65)
-shadow_offset = Vector2(2, 3)
+shadow_offset = Vector2(2, 2)
 
 [sub_resource type="LabelSettings" id="LabelSettings_fireflies"]
-font_size = 40
+font_size = 32
 font_color = Color(0.968627, 0.843137, 0.592157, 1)
-outline_size = 7
+outline_size = 6
 outline_color = Color(0.12, 0.08, 0.14, 1)
 shadow_size = 3
 shadow_color = Color(0, 0, 0, 0.65)
@@ -64,22 +75,33 @@ grow_vertical = 2
 mouse_filter = 2
 script = ExtResource("1_onokw")
 
+[node name="TopShadow" type="TextureRect" parent="." unique_id=106612360]
+unique_name_in_owner = true
+layout_mode = 1
+anchors_preset = 10
+anchor_right = 1.0
+offset_bottom = 64.0
+grow_horizontal = 2
+mouse_filter = 2
+texture = SubResource("GradientTexture2D_top_shadow")
+expand_mode = 1
+
 [node name="TopBar" type="Control" parent="." unique_id=106612369]
 layout_mode = 1
 anchors_preset = 10
 anchor_right = 1.0
-offset_bottom = 160.0
+offset_bottom = 80.0
 grow_horizontal = 2
 mouse_filter = 2
 
 [node name="Pause" type="TextureButton" parent="TopBar" unique_id=725570972]
 unique_name_in_owner = true
-custom_minimum_size = Vector2(128, 68)
+custom_minimum_size = Vector2(90, 48)
 layout_mode = 1
-offset_left = 10.0
-offset_top = 10.0
-offset_right = 138.0
-offset_bottom = 78.0
+offset_left = 12.0
+offset_top = 8.0
+offset_right = 102.0
+offset_bottom = 56.0
 texture_normal = SubResource("AtlasTexture_pause_normal")
 texture_pressed = SubResource("AtlasTexture_pause_pressed")
 texture_hover = SubResource("AtlasTexture_pause_hover")
@@ -94,7 +116,7 @@ anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
 theme_override_colors/font_color = Color(1, 1, 1, 1)
-theme_override_font_sizes/font_size = 32
+theme_override_font_sizes/font_size = 24
 text = "Pause"
 horizontal_alignment = 1
 vertical_alignment = 1
@@ -102,21 +124,17 @@ vertical_alignment = 1
 [node name="FireflyBox" type="HBoxContainer" parent="TopBar" unique_id=556677889]
 unique_name_in_owner = true
 layout_mode = 1
-anchors_preset = 5
-anchor_left = 0.5
-anchor_right = 0.5
-offset_left = -56.0
-offset_top = 16.0
-offset_right = 56.0
-offset_bottom = 60.0
-grow_horizontal = 2
+offset_left = 222.0
+offset_top = 8.0
+offset_right = 318.0
+offset_bottom = 56.0
 mouse_filter = 2
 theme_override_constants/separation = 6
 alignment = 1
 
 [node name="FireflyIcon" type="TextureRect" parent="TopBar/FireflyBox" unique_id=556677890]
 texture_filter = 1
-custom_minimum_size = Vector2(36, 36)
+custom_minimum_size = Vector2(32, 32)
 layout_mode = 2
 size_flags_vertical = 4
 mouse_filter = 2
@@ -140,10 +158,10 @@ layout_mode = 1
 anchors_preset = 1
 anchor_left = 1.0
 anchor_right = 1.0
-offset_left = -120.0
-offset_top = 10.0
-offset_right = -10.0
-offset_bottom = 78.0
+offset_left = -116.0
+offset_top = 8.0
+offset_right = -12.0
+offset_bottom = 56.0
 grow_horizontal = 0
 mouse_filter = 2
 text = "0"

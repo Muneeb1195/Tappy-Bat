@@ -96,7 +96,7 @@ func spawn_cliffs() -> void:
 		shield.configure(current_speed)
 		shield.collected.connect(level._on_shield_collected)
 		add_child(shield)
-	elif randf() < 0.12:
+	elif randf() < 0.08:
 		var firefly : Firefly = FIREFLY_SCENE.instantiate()
 		var fy_range : float = 10.0 if amp > 0.0 else 18.0
 		firefly.position = Vector2(spawn_x + randf_range(-4.0, 14.0), spawn_y + randf_range(-fy_range, fy_range))

@@ -2,6 +2,7 @@ extends Control
 
 class_name InGameUI
 
+@onready var top_shadow : TextureRect = %TopShadow
 @onready var pause : TextureButton = %Pause
 @onready var firefly_box : HBoxContainer = %FireflyBox
 @onready var fireflies_label : Label = %FirefliesLabel
@@ -29,26 +30,45 @@ func _process(_delta : float) -> void:
 	if fps_label.visible:
 		fps_label.text = "%d FPS" % Engine.get_frames_per_second()
 
-func apply_hud_insets(top_pad : int, left_pad : int, right_pad : int, center_top : int) -> void:
-	pause.offset_left = float(left_pad)
-	pause.offset_right = float(left_pad + 128)
-	pause.offset_top = float(top_pad)
-	pause.offset_bottom = float(top_pad + 68)
+func apply_hud_layout(
+	row_top : int,
+	row_h : int,
+	pause_left : int,
+	pause_w : int,
+	ff_center_x : int,
+	ff_w : int,
+	points_right_pad : int,
+	points_w : int,
+	shadow_h : int,
+	extra_x : int
+) -> void:
+	top_shadow.offset_left = float(-extra_x)
+	top_shadow.offset_right = float(extra_x)
+	top_shadow.offset_top = 0.0
+	top_shadow.offset_bottom = float(shadow_h)
 
-	points.offset_right = float(-right_pad)
-	points.offset_left = float(-right_pad - 120)
-	points.offset_top = float(top_pad)
-	points.offset_bottom = float(top_pad + 68)
+	pause.custom_minimum_size = Vector2(float(pause_w), float(row_h))
+	pause.offset_left = float(pause_left)
+	pause.offset_right = float(pause_left + pause_w)
+	pause.offset_top = float(row_top)
+	pause.offset_bottom = float(row_top + row_h)
 
-	firefly_box.offset_top = float(center_top)
-	firefly_box.offset_bottom = float(center_top + 44)
+	var half_ff : int = roundi(float(ff_w) * 0.5)
+	firefly_box.offset_left = float(ff_center_x - half_ff)
+	firefly_box.offset_right = float(ff_center_x + half_ff)
+	firefly_box.offset_top = float(row_top)
+	firefly_box.offset_bottom = float(row_top + row_h)
 
-	var toast_top : int = maxi(top_pad + 76, center_top + 52)
-	new_best_label.offset_top = float(toast_top)
-	new_best_label.offset_bottom = float(toast_top + 40)
+	points.offset_right = float(-points_right_pad)
+	points.offset_left = float(-points_right_pad - points_w)
+	points.offset_top = float(row_top)
+	points.offset_bottom = float(row_top + row_h)
 
-	fps_label.offset_left = float(left_pad)
-	fps_label.offset_right = float(left_pad + 130)
+	new_best_label.offset_top = float(shadow_h + 8)
+	new_best_label.offset_bottom = float(shadow_h + 48)
+
+	fps_label.offset_left = float(pause_left)
+	fps_label.offset_right = float(pause_left + 130)
 
 func set_fireflies(count : int) -> void:
 	fireflies_label.text = "%d" % count

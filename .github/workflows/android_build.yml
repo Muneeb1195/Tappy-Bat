@@ -213,9 +213,160 @@ jobs:
               <string translatable="false" name="game_services_project_id">889405582784</string>
           </resources>
           XML
+          cat <<'JAVA' > /tmp/GodotApp.java
+          package com.godot.game;
+
+          import android.os.Build;
+          import android.os.Bundle;
+          import android.view.Display;
+          import android.view.Surface;
+          import android.view.SurfaceHolder;
+          import android.view.SurfaceView;
+          import android.view.View;
+          import android.view.ViewGroup;
+          import android.view.Window;
+          import android.view.WindowManager;
+          import java.util.Collections;
+          import java.util.Set;
+          import java.util.WeakHashMap;
+          import org.godotengine.godot.GodotActivity;
+
+          public class GodotApp extends GodotActivity {
+              private final Set<SurfaceView> hookedSurfaces =
+                      Collections.newSetFromMap(new WeakHashMap<>());
+
+              @Override
+              public void onCreate(Bundle savedInstanceState) {
+                  setTheme(R.style.GodotAppMainTheme);
+                  super.onCreate(savedInstanceState);
+                  applyHighRefreshRate();
+              }
+
+              @Override
+              protected void onResume() {
+                  super.onResume();
+                  applyHighRefreshRate();
+              }
+
+              @Override
+              public void onGodotMainLoopStarted() {
+                  super.onGodotMainLoopStarted();
+                  runOnUiThread(this::applyHighRefreshRate);
+              }
+
+              private void applyHighRefreshRate() {
+                  try {
+                      Window window = getWindow();
+                      if (window == null) {
+                          return;
+                      }
+                      Display display = (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R)
+                              ? getDisplay()
+                              : getWindowManager().getDefaultDisplay();
+                      if (display == null) {
+                          return;
+                      }
+                      Display.Mode currentMode = display.getMode();
+                      Display.Mode bestMode = currentMode;
+                      float bestRate = currentMode.getRefreshRate();
+                      for (Display.Mode mode : display.getSupportedModes()) {
+                          if (mode.getPhysicalWidth() == currentMode.getPhysicalWidth()
+                                  && mode.getPhysicalHeight() == currentMode.getPhysicalHeight()
+                                  && mode.getRefreshRate() > bestRate) {
+                              bestRate = mode.getRefreshRate();
+                              bestMode = mode;
+                          }
+                      }
+                      WindowManager.LayoutParams lp = window.getAttributes();
+                      lp.preferredDisplayModeId = bestMode.getModeId();
+                      lp.preferredRefreshRate = bestRate;
+                      window.setAttributes(lp);
+
+                      View decor = window.getDecorView();
+                      if (decor != null) {
+                          hookSurfaceViews(decor, bestRate);
+                      }
+                  } catch (Throwable ignored) {
+                  }
+              }
+
+              private void hookSurfaceViews(View view, float targetRate) {
+                  if (view instanceof SurfaceView) {
+                      SurfaceView sv = (SurfaceView) view;
+                      SurfaceHolder holder = sv.getHolder();
+                      if (holder != null) {
+                          applySurfaceFrameRate(holder.getSurface(), targetRate);
+                          if (hookedSurfaces.add(sv)) {
+                              holder.addCallback(new SurfaceHolder.Callback() {
+                                  @Override
+                                  public void surfaceCreated(SurfaceHolder h) {
+                                      applySurfaceFrameRate(h.getSurface(), targetRate);
+                                  }
+
+                                  @Override
+                                  public void surfaceChanged(SurfaceHolder h, int format, int width, int height) {
+                                      applySurfaceFrameRate(h.getSurface(), targetRate);
+                                  }
+
+                                  @Override
+                                  public void surfaceDestroyed(SurfaceHolder h) {
+                                  }
+                              });
+                          }
+                      }
+                  } else if (view instanceof ViewGroup) {
+                      ViewGroup group = (ViewGroup) view;
+                      for (int i = 0; i < group.getChildCount(); i++) {
+                          hookSurfaceViews(group.getChildAt(i), targetRate);
+                      }
+                  }
+              }
+
+              private void applySurfaceFrameRate(Surface surface, float rate) {
+                  if (surface == null || !surface.isValid()) {
+                      return;
+                  }
+                  try {
+                      if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
+                          surface.setFrameRate(
+                                  rate,
+                                  Surface.FRAME_RATE_COMPATIBILITY_FIXED_SOURCE,
+                                  Surface.CHANGE_FRAME_RATE_ALWAYS
+                          );
+                      } else if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
+                          surface.setFrameRate(
+                                  rate,
+                                  Surface.FRAME_RATE_COMPATIBILITY_FIXED_SOURCE
+                          );
+                      }
+                  } catch (Throwable ignored) {
+                  }
+              }
+          }
+          JAVA
           TEMPLATES_DIR="$HOME/.local/share/godot/export_templates/${GODOT_VERSION}.stable"
           (cd /tmp/gpgs_res && zip -q "$TEMPLATES_DIR/android_source.zip" res/values/strings.xml)
-          rm -rf /tmp/gpgs_res
+          python3 - "$TEMPLATES_DIR/android_source.zip" /tmp/GodotApp.java <<'PY'
+          import sys, zipfile
+          zip_path, java_path = sys.argv[1], sys.argv[2]
+          with open(java_path, "rb") as jf:
+              new_java = jf.read()
+          tmp_zip = zip_path + ".tmp"
+          replaced = False
+          with zipfile.ZipFile(zip_path, "r") as zin, zipfile.ZipFile(tmp_zip, "w", zipfile.ZIP_DEFLATED) as zout:
+              for item in zin.infolist():
+                  if item.filename.endswith("com/godot/game/GodotApp.java"):
+                      zout.writestr(item, new_java)
+                      replaced = True
+                      print(f"Patched {item.filename}")
+                  else:
+                      zout.writestr(item, zin.read(item.filename))
+          import os
+          os.replace(tmp_zip, zip_path)
+          if not replaced:
+              raise SystemExit("ERROR: com/godot/game/GodotApp.java not found in android_source.zip")
+          PY
+          rm -rf /tmp/gpgs_res /tmp/GodotApp.java
 
       - name: Build arm64-v8a APK
         env:
