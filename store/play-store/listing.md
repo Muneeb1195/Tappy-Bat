@@ -37,9 +37,9 @@ FEATURES
 How far can you fly before the cave catches you?
 ```
 
-### Release Notes — `v1.4.7` (max 500 chars)
+### Release Notes — `v1.4.8` (max 500 chars)
 ```text
-v1.4.7
+v1.4.8
 • Refreshed pixel-art UI & new dedicated Settings menu (Music/SFX sliders, track skip, haptics).
 • Smoother single-pass biome crossfades & high-refresh-rate (90/120Hz) physics interpolation.
 • 6 dynamic cave biomes, Shield Orbs, Clean Swoop streaks & moving cliffs past score 30.
