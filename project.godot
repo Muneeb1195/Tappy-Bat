@@ -11,7 +11,7 @@ config_version=5
 [application]
 
 config/name="Tappy Bat"
-config/version="1.4.6"
+config/version="1.4.7"
 run/main_scene="res://Scenes/Level/level.tscn"
 config/features=PackedStringArray("4.8", "GL Compatibility")
 boot_splash/bg_color=Color(0, 0, 0, 1)
@@ -48,7 +48,6 @@ window/size/viewport_height=1170
 window/stretch/mode="viewport"
 window/stretch/aspect="expand"
 window/handheld/orientation=1
-window/frame_pacing/android/enable_frame_pacing=true
 
 [editor_plugins]
 
