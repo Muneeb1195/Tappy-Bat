@@ -27,6 +27,8 @@ func _ready() -> void:
 	_apply_safe_area()
 	call_deferred(&"_apply_safe_area")
 	get_viewport().size_changed.connect(_apply_safe_area)
+	if not Audio.graphics_settings_changed.is_connected(_on_graphics_settings_changed):
+		Audio.graphics_settings_changed.connect(_on_graphics_settings_changed)
 	if game_manager.auto_start_run:
 		game_manager.auto_start_run = false
 		_tween_menu(in_game_ui)
@@ -185,6 +187,9 @@ func _focus_menu(s_node : Control) -> void:
 	elif s_node == lose_screen:
 		lose_screen.restart.grab_focus()
 
+func _on_graphics_settings_changed() -> void:
+	call_deferred(&"_apply_safe_area")
+
 func _apply_safe_area() -> void:
 	var viewport_size : Vector2 = get_viewport().get_visible_rect().size
 	var extra_x : int = maxi(0, roundi((viewport_size.x - 540.0) * 0.5))
@@ -193,20 +198,56 @@ func _apply_safe_area() -> void:
 	var inset_top : int = 0
 	var inset_right : int = 0
 	var inset_bottom : int = 0
+	var scale_x : float = 1.0
+	var scale_y : float = 1.0
 	var safe_area : Rect2i = DisplayServer.get_display_safe_area()
 	var window_size : Vector2i = DisplayServer.window_get_size()
 	if window_size.x > 0 and window_size.y > 0 and safe_area.size.x > 0 and safe_area.size.y > 0:
-		var scale_x : float = viewport_size.x / float(window_size.x)
-		var scale_y : float = viewport_size.y / float(window_size.y)
+		scale_x = viewport_size.x / float(window_size.x)
+		scale_y = viewport_size.y / float(window_size.y)
 		inset_left = roundi(float(safe_area.position.x) * scale_x)
 		inset_top = roundi(float(safe_area.position.y) * scale_y)
 		inset_right = roundi(float(window_size.x - safe_area.end.x) * scale_x)
 		inset_bottom = roundi(float(window_size.y - safe_area.end.y) * scale_y)
-	var top_margin : int = inset_top + 4 if inset_top > 0 else 12
-	margin_container.add_theme_constant_override(&"margin_left", maxi(5 + extra_x, inset_left))
-	margin_container.add_theme_constant_override(&"margin_top", top_margin)
-	margin_container.add_theme_constant_override(&"margin_right", maxi(5 + extra_x, inset_right))
-	margin_container.add_theme_constant_override(&"margin_bottom", maxi(5 + extra_y, inset_bottom))
+
+	# Keep MarginContainer top at 0 so InGameUI can sit inside the status-bar zone.
+	var corner_x : int = 10
+	var top_pad : int = 10
+	if OS.get_name() == "Android" and inset_top > 0:
+		corner_x = clampi(roundi(float(inset_top) * 0.35), 16, 28)
+		top_pad = clampi(roundi(float(inset_top) * 0.16), 8, 16)
+
+	var left_pad : int = maxi(corner_x, inset_left)
+	var right_pad : int = maxi(corner_x, inset_right)
+	var center_top : int = top_pad + 6
+
+	if window_size.x > 0 and window_size.y > 0:
+		var cutouts : Array[Rect2] = DisplayServer.get_display_cutouts()
+		for raw_c : Rect2 in cutouts:
+			var c : Rect2 = Rect2(
+				raw_c.position.x * scale_x - float(extra_x),
+				raw_c.position.y * scale_y,
+				raw_c.size.x * scale_x,
+				raw_c.size.y * scale_y
+			)
+			if c.position.y < viewport_size.y * 0.15 and c.size.x > 0.0 and c.size.y > 0.0:
+				if c.size.x > viewport_size.x * 0.45:
+					top_pad = maxi(top_pad, roundi(c.end.y) + 4)
+					center_top = top_pad + 6
+				elif c.end.x < viewport_size.x * 0.45:
+					left_pad = maxi(left_pad, roundi(c.end.x) + 8)
+				elif c.position.x > viewport_size.x * 0.55:
+					right_pad = maxi(right_pad, roundi(viewport_size.x - c.position.x) + 8)
+				else:
+					center_top = maxi(center_top, roundi(c.end.y) + 4)
+
+	margin_container.add_theme_constant_override(&"margin_left", extra_x)
+	margin_container.add_theme_constant_override(&"margin_top", 0)
+	margin_container.add_theme_constant_override(&"margin_right", extra_x)
+	margin_container.add_theme_constant_override(&"margin_bottom", maxi(corner_x + extra_y, inset_bottom))
+
+	if is_instance_valid(in_game_ui):
+		in_game_ui.apply_hud_insets(top_pad, left_pad, right_pad, center_top)
 
 func _notification(what: int) -> void:
 	match what:

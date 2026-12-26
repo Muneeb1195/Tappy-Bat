@@ -2,7 +2,9 @@ extends Control
 
 class_name SettingsMenu
 
-@onready var back_button : TextureButton = $TextureRect/MarginContainer/HBoxContainer/ExitButton
+const FPS_CYCLE : Array[int] = [60, 90, 120, 0]
+
+@onready var back_button : TextureButton = %BackButton
 @onready var music_slider : HSlider = %MusicSlider
 @onready var sfx_slider : HSlider = %SfxSlider
 @onready var music_percent : Label = %MusicPercent
@@ -11,6 +13,9 @@ class_name SettingsMenu
 @onready var next_track_button : TextureButton = %NextTrackButton
 @onready var haptics_button : TextureButton = %HapticsButton
 @onready var haptics_label : Label = %HapticsLabel
+@onready var res_button : Button = %ResButton
+@onready var fps_button : Button = %FpsButton
+@onready var fps_hud_button : Button = %FpsHudButton
 @onready var version_label : Label = %VersionLabel
 
 func _ready() -> void:
@@ -22,6 +27,9 @@ func _ready() -> void:
 	sfx_slider.focus_exited.connect(_on_slider_focus_exited)
 	next_track_button.pressed.connect(_on_next_track_pressed)
 	haptics_button.pressed.connect(_on_haptics_pressed)
+	res_button.pressed.connect(_on_res_pressed)
+	fps_button.pressed.connect(_on_fps_pressed)
+	fps_hud_button.pressed.connect(_on_fps_hud_pressed)
 	version_label.text = "v%s" % str(ProjectSettings.get_setting("application/config/version", "1.4.0"))
 	refresh()
 
@@ -34,6 +42,9 @@ func refresh() -> void:
 	sfx_percent.text = "%d%%" % roundi(sfx_val * 100.0)
 	track_label.text = "Track %d / %d" % [Audio.get_current_track_number(), Audio.get_total_track_count()]
 	haptics_label.text = "Vibe: ON" if Audio.haptics_enabled else "Vibe: OFF"
+	res_button.text = "Res: Native" if Audio.high_res_enabled else "Res: Perf"
+	fps_button.text = "FPS: Max" if Audio.target_fps <= 0 else ("FPS: %d" % Audio.target_fps)
+	fps_hud_button.text = "FPS HUD: ON" if Audio.show_fps_counter else "FPS HUD: OFF"
 
 func _on_music_volume_changed(value : float) -> void:
 	Audio.set_bus_volume_linear(&"Music", value)
@@ -61,3 +72,26 @@ func _on_haptics_pressed() -> void:
 	if Audio.haptics_enabled:
 		Audio.vibrate(20, 0.4)
 	haptics_label.text = "Vibe: ON" if Audio.haptics_enabled else "Vibe: OFF"
+
+func _on_res_pressed() -> void:
+	Audio.high_res_enabled = not Audio.high_res_enabled
+	Audio.save_audio_settings()
+	Audio.apply_graphics_settings()
+	Audio.play_tap()
+	refresh()
+
+func _on_fps_pressed() -> void:
+	var idx : int = FPS_CYCLE.find(Audio.target_fps)
+	var next_idx : int = (idx + 1) % FPS_CYCLE.size()
+	Audio.target_fps = FPS_CYCLE[next_idx]
+	Audio.save_audio_settings()
+	Audio.apply_graphics_settings()
+	Audio.play_tap()
+	refresh()
+
+func _on_fps_hud_pressed() -> void:
+	Audio.show_fps_counter = not Audio.show_fps_counter
+	Audio.save_audio_settings()
+	Audio.apply_graphics_settings()
+	Audio.play_tap()
+	refresh()

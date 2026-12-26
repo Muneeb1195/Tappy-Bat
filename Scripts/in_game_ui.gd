@@ -2,12 +2,14 @@ extends Control
 
 class_name InGameUI
 
-@onready var pause: TextureButton = $VBox/Pause
-@onready var fireflies_label: Label = $VBox/FirefliesLabel
-@onready var points: Label = $VBox/Points
-@onready var new_best_label: Label = $NewBestLabel
+@onready var pause : TextureButton = %Pause
+@onready var firefly_box : HBoxContainer = %FireflyBox
+@onready var fireflies_label : Label = %FirefliesLabel
+@onready var points : Label = %Points
+@onready var new_best_label : Label = $NewBestLabel
+@onready var fps_label : Label = %FpsLabel
 
-var _new_best_tween: Tween
+var _new_best_tween : Tween
 var _toast_queue : Array[String] = []
 var _is_showing_toast : bool = false
 
@@ -16,9 +18,40 @@ func _ready() -> void:
 		GameManager.mission_completed.connect(_on_mission_completed)
 	if not GameManager.badge_unlocked.is_connected(_on_badge_unlocked):
 		GameManager.badge_unlocked.connect(_on_badge_unlocked)
+	if not Audio.graphics_settings_changed.is_connected(_refresh_fps_visibility):
+		Audio.graphics_settings_changed.connect(_refresh_fps_visibility)
+	_refresh_fps_visibility()
+
+func _refresh_fps_visibility() -> void:
+	fps_label.visible = Audio.show_fps_counter
+
+func _process(_delta : float) -> void:
+	if fps_label.visible:
+		fps_label.text = "%d FPS" % Engine.get_frames_per_second()
+
+func apply_hud_insets(top_pad : int, left_pad : int, right_pad : int, center_top : int) -> void:
+	pause.offset_left = float(left_pad)
+	pause.offset_right = float(left_pad + 128)
+	pause.offset_top = float(top_pad)
+	pause.offset_bottom = float(top_pad + 68)
+
+	points.offset_right = float(-right_pad)
+	points.offset_left = float(-right_pad - 120)
+	points.offset_top = float(top_pad)
+	points.offset_bottom = float(top_pad + 68)
+
+	firefly_box.offset_top = float(center_top)
+	firefly_box.offset_bottom = float(center_top + 44)
+
+	var toast_top : int = maxi(top_pad + 76, center_top + 52)
+	new_best_label.offset_top = float(toast_top)
+	new_best_label.offset_bottom = float(toast_top + 40)
+
+	fps_label.offset_left = float(left_pad)
+	fps_label.offset_right = float(left_pad + 130)
 
 func set_fireflies(count : int) -> void:
-	fireflies_label.text = "Fireflies: %d" % count
+	fireflies_label.text = "%d" % count
 
 func show_new_best() -> void:
 	Audio.play_record()

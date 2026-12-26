@@ -2,6 +2,8 @@ extends Node
 
 class_name AudioManager
 
+signal graphics_settings_changed()
+
 const AUDIO_SETTINGS_PATH : String = "user://audio_settings.cfg"
 const INTER_TRACK_DELAY : float = 10.0
 const PENTATONIC_RATIOS : Array[float] = [0.88, 0.94, 1.0, 1.06, 1.12]
@@ -36,9 +38,13 @@ var _track_queue : Array[int] = []
 var _current_track_idx : int = -1
 var _sfx_lpf : AudioEffectLowPassFilter
 var haptics_enabled : bool = true
+var high_res_enabled : bool = false
+var target_fps : int = 0
+var show_fps_counter : bool = false
 
 func _ready() -> void:
 	load_audio_settings()
+	apply_graphics_settings()
 	var sfx_bus_idx : int = AudioServer.get_bus_index(&"SFX")
 	if sfx_bus_idx != -1 and AudioServer.get_bus_effect_count(sfx_bus_idx) > 0:
 		var eff : AudioEffect = AudioServer.get_bus_effect(sfx_bus_idx, 0)
@@ -75,7 +81,17 @@ func save_audio_settings() -> void:
 	config.set_value("audio", "music", get_bus_volume_linear(&"Music"))
 	config.set_value("audio", "sfx", get_bus_volume_linear(&"SFX"))
 	config.set_value("audio", "haptics", haptics_enabled)
+	config.set_value("graphics", "high_res", high_res_enabled)
+	config.set_value("graphics", "target_fps", target_fps)
+	config.set_value("graphics", "show_fps", show_fps_counter)
 	config.save(AUDIO_SETTINGS_PATH)
+
+func apply_graphics_settings() -> void:
+	Engine.max_fps = target_fps
+	var root_win : Window = get_tree().root
+	if root_win != null:
+		root_win.content_scale_mode = Window.CONTENT_SCALE_MODE_CANVAS_ITEMS if high_res_enabled else Window.CONTENT_SCALE_MODE_VIEWPORT
+	graphics_settings_changed.emit()
 
 func _to_float(value: Variant, fallback: float) -> float:
 	if value is float:
@@ -99,6 +115,18 @@ func load_audio_settings() -> void:
 	var haptics_val : Variant = config.get_value("audio", "haptics", true)
 	if haptics_val is bool:
 		haptics_enabled = haptics_val
+	var high_res_val : Variant = config.get_value("graphics", "high_res", false)
+	if high_res_val is bool:
+		high_res_enabled = high_res_val
+	var fps_val : Variant = config.get_value("graphics", "target_fps", 0)
+	if fps_val is int:
+		target_fps = fps_val
+	elif fps_val is float:
+		var f_fps : float = fps_val
+		target_fps = int(f_fps)
+	var show_fps_val : Variant = config.get_value("graphics", "show_fps", false)
+	if show_fps_val is bool:
+		show_fps_counter = show_fps_val
 
 func vibrate(duration_ms : int, amplitude : float) -> void:
 	if haptics_enabled:

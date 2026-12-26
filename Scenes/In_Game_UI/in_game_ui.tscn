@@ -1,10 +1,11 @@
-[gd_scene load_steps=12 format=3 uid="uid://h4lhs12hvb3t"]
+[gd_scene load_steps=14 format=3 uid="uid://h4lhs12hvb3t"]
 
 [ext_resource type="Script" uid="uid://dbcvg7rennaqm" path="res://Scripts/in_game_ui.gd" id="1_onokw"]
 [ext_resource type="Texture2D" uid="uid://dtsspwscwogj" path="res://Assets/UI/Rectangle.png" id="2_oa50y"]
 [ext_resource type="Texture2D" uid="uid://blitexo0onxhx" path="res://Assets/UI/Rectangle_pressed.png" id="3_6nvu0"]
 [ext_resource type="Texture2D" uid="uid://bvybv4h83wfrf" path="res://Assets/UI/Rectangle_hover.png" id="4_gwbcq"]
 [ext_resource type="FontFile" uid="uid://dnic8o2f6k5lt" path="res://Assets/Fonts/Kenney Blocks.ttf" id="5_xsvxb"]
+[ext_resource type="Texture2D" path="res://Assets/UI/firefly_icon.png" id="6_ff_icon"]
 
 [sub_resource type="LabelSettings" id="LabelSettings_points"]
 font = ExtResource("5_xsvxb")
@@ -17,7 +18,7 @@ shadow_color = Color(0, 0, 0, 0.65)
 shadow_offset = Vector2(2, 3)
 
 [sub_resource type="LabelSettings" id="LabelSettings_fireflies"]
-font_size = 42
+font_size = 40
 font_color = Color(0.968627, 0.843137, 0.592157, 1)
 outline_size = 7
 outline_color = Color(0.12, 0.08, 0.14, 1)
@@ -34,6 +35,12 @@ outline_color = Color(0.12, 0.08, 0.14, 1)
 shadow_size = 3
 shadow_color = Color(0, 0, 0, 0.65)
 shadow_offset = Vector2(2, 3)
+
+[sub_resource type="LabelSettings" id="LabelSettings_fps"]
+font_size = 20
+font_color = Color(0.968627, 0.843137, 0.592157, 0.8)
+outline_size = 3
+outline_color = Color(0.12, 0.08, 0.14, 0.85)
 
 [sub_resource type="AtlasTexture" id="AtlasTexture_pause_normal"]
 atlas = ExtResource("2_oa50y")
@@ -57,27 +64,29 @@ grow_vertical = 2
 mouse_filter = 2
 script = ExtResource("1_onokw")
 
-[node name="VBox" type="HBoxContainer" parent="." unique_id=106612369]
+[node name="TopBar" type="Control" parent="." unique_id=106612369]
 layout_mode = 1
 anchors_preset = 10
 anchor_right = 1.0
-offset_bottom = 68.0
+offset_bottom = 160.0
 grow_horizontal = 2
-size_flags_vertical = 0
 mouse_filter = 2
 
-[node name="Pause" type="TextureButton" parent="VBox" unique_id=725570972]
+[node name="Pause" type="TextureButton" parent="TopBar" unique_id=725570972]
+unique_name_in_owner = true
 custom_minimum_size = Vector2(128, 68)
-layout_mode = 2
-size_flags_horizontal = 0
-size_flags_vertical = 4
+layout_mode = 1
+offset_left = 10.0
+offset_top = 10.0
+offset_right = 138.0
+offset_bottom = 78.0
 texture_normal = SubResource("AtlasTexture_pause_normal")
 texture_pressed = SubResource("AtlasTexture_pause_pressed")
 texture_hover = SubResource("AtlasTexture_pause_hover")
 ignore_texture_size = true
 stretch_mode = 5
 
-[node name="Label" type="Label" parent="VBox/Pause" unique_id=115586656]
+[node name="Label" type="Label" parent="TopBar/Pause" unique_id=115586656]
 layout_mode = 1
 anchors_preset = 15
 anchor_right = 1.0
@@ -90,22 +99,56 @@ text = "Pause"
 horizontal_alignment = 1
 vertical_alignment = 1
 
-[node name="FirefliesLabel" type="Label" parent="VBox" unique_id=433595572]
+[node name="FireflyBox" type="HBoxContainer" parent="TopBar" unique_id=556677889]
+unique_name_in_owner = true
+layout_mode = 1
+anchors_preset = 5
+anchor_left = 0.5
+anchor_right = 0.5
+offset_left = -56.0
+offset_top = 16.0
+offset_right = 56.0
+offset_bottom = 60.0
+grow_horizontal = 2
+mouse_filter = 2
+theme_override_constants/separation = 6
+alignment = 1
+
+[node name="FireflyIcon" type="TextureRect" parent="TopBar/FireflyBox" unique_id=556677890]
+texture_filter = 1
+custom_minimum_size = Vector2(36, 36)
 layout_mode = 2
-size_flags_horizontal = 3
 size_flags_vertical = 4
 mouse_filter = 2
-text = "Fireflies: 0"
+texture = ExtResource("6_ff_icon")
+expand_mode = 1
+stretch_mode = 5
+
+[node name="FirefliesLabel" type="Label" parent="TopBar/FireflyBox" unique_id=433595572]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_vertical = 4
+mouse_filter = 2
+text = "0"
 label_settings = SubResource("LabelSettings_fireflies")
 horizontal_alignment = 1
 vertical_alignment = 1
 
-[node name="Points" type="Label" parent="VBox" unique_id=772153713]
-layout_mode = 2
-size_flags_horizontal = 8
+[node name="Points" type="Label" parent="TopBar" unique_id=772153713]
+unique_name_in_owner = true
+layout_mode = 1
+anchors_preset = 1
+anchor_left = 1.0
+anchor_right = 1.0
+offset_left = -120.0
+offset_top = 10.0
+offset_right = -10.0
+offset_bottom = 78.0
+grow_horizontal = 0
+mouse_filter = 2
 text = "0"
 label_settings = SubResource("LabelSettings_points")
-horizontal_alignment = 1
+horizontal_alignment = 2
 vertical_alignment = 1
 
 [node name="NewBestLabel" type="Label" parent="." unique_id=1441171370]
@@ -113,11 +156,27 @@ visible = false
 layout_mode = 1
 anchors_preset = 10
 anchor_right = 1.0
-offset_top = 78.0
-offset_bottom = 118.0
+offset_top = 84.0
+offset_bottom = 124.0
 grow_horizontal = 2
 mouse_filter = 2
 text = "NEW BEST!"
 label_settings = SubResource("LabelSettings_new_best")
 horizontal_alignment = 1
 vertical_alignment = 1
+
+[node name="FpsLabel" type="Label" parent="." unique_id=1998877665]
+unique_name_in_owner = true
+visible = false
+layout_mode = 1
+anchors_preset = 2
+anchor_top = 1.0
+anchor_bottom = 1.0
+offset_left = 12.0
+offset_top = -34.0
+offset_right = 140.0
+offset_bottom = -8.0
+grow_vertical = 0
+mouse_filter = 2
+text = "60 FPS"
+label_settings = SubResource("LabelSettings_fps")
