@@ -19,6 +19,9 @@ const TAB_STATS : int = 2
 
 var _active_tab : int = TAB_LOCAL
 var _active_span : int = PlayGamesManager.SPAN_ALL_TIME
+var _last_global_entries : Array[Dictionary] = []
+var _player_global_entry : Dictionary = {}
+var _global_loaded_once : bool = false
 
 func _ready() -> void:
 	local_tab.pressed.connect(_select_tab.bind(TAB_LOCAL))
@@ -31,6 +34,8 @@ func _ready() -> void:
 		PlayGames.global_scores_loaded.connect(_on_global_scores_loaded)
 	if not PlayGames.global_scores_failed.is_connected(_on_global_scores_failed):
 		PlayGames.global_scores_failed.connect(_on_global_scores_failed)
+	if not PlayGames.player_score_loaded.is_connected(_on_player_score_loaded):
+		PlayGames.player_score_loaded.connect(_on_player_score_loaded)
 	refresh()
 
 func _select_tab(idx : int) -> void:
@@ -93,25 +98,52 @@ func refresh() -> void:
 				_add_line("[Locked] %s (%s)" % [str(b.get("title", "")), str(b.get("desc", ""))], 24, Color(0.82, 0.80, 0.86, 0.82))
 
 func _load_global() -> void:
+	_last_global_entries = []
+	_player_global_entry = {}
+	_global_loaded_once = false
 	_clear_list()
 	_add_line("Loading scores...", 26, Color(0.968627, 0.843137, 0.592157, 1))
-	PlayGames.load_top_scores(_active_span, 15)
+	PlayGames.load_top_scores(_active_span, 25)
 
 func _on_global_scores_loaded(entries : Array[Dictionary]) -> void:
 	if _active_tab != TAB_GLOBAL:
 		return
+	_last_global_entries = entries
+	_global_loaded_once = true
+	_render_global_list()
+
+func _on_player_score_loaded(entry : Dictionary) -> void:
+	_player_global_entry = entry
+	if _active_tab == TAB_GLOBAL and _global_loaded_once:
+		_render_global_list()
+
+func _render_global_list() -> void:
 	_clear_list()
 	if not PlayGames.gpgs_enabled and OS.is_debug_build():
 		_add_line("(Preview — Play Games not linked yet)", 20, Color(0.968627, 0.843137, 0.592157, 0.8))
-	if entries.is_empty():
+	if _last_global_entries.is_empty() and _player_global_entry.is_empty():
 		_add_line("No scores yet. Be the first!", 26, Color.WHITE)
 		return
-	for entry : Dictionary in entries:
+	var player_in_list : bool = false
+	for entry : Dictionary in _last_global_entries:
 		var rank : int = GameManager.to_int(entry.get("rank", 0))
 		var p_name : String = str(entry.get("name", "PLAYER"))
 		var p_score : int = GameManager.to_int(entry.get("score", 0))
 		var is_me : bool = GameManager.to_bool(entry.get("is_player", false))
+		if is_me:
+			player_in_list = true
 		_add_rank_row(rank, p_name, p_score, is_me)
+	if not player_in_list and not _player_global_entry.is_empty():
+		_add_line("---", 20, Color(0.82, 0.80, 0.86, 0.55))
+		_add_rank_row(
+			GameManager.to_int(_player_global_entry.get("rank", 0)),
+			str(_player_global_entry.get("name", "YOU")),
+			GameManager.to_int(_player_global_entry.get("score", 0)),
+			true
+		)
+		player_in_list = true
+	if not player_in_list and PlayGames.is_signed_in() and GameManager.to_int(GameManager.stats.get("best_score", 0)) > 0:
+		_add_line("Not listed? Set Play Games profile to Public.", 20, Color(0.968627, 0.843137, 0.592157, 0.85))
 
 func _on_global_scores_failed(reason : String) -> void:
 	if _active_tab != TAB_GLOBAL:

@@ -10,6 +10,7 @@ class_name PlayGamesManager
 signal signed_in(success : bool)
 signal global_scores_loaded(entries : Array[Dictionary])
 signal global_scores_failed(reason : String)
+signal player_score_loaded(entry : Dictionary)
 
 const SPAN_DAILY : int = 0
 const SPAN_WEEKLY : int = 1
@@ -30,12 +31,23 @@ var _current_player_id : String = ""
 var _current_player_name : String = ""
 var _pending_load_after_sign_in : bool = false
 var _pending_span : int = SPAN_ALL_TIME
-var _pending_max_results : int = 15
+var _pending_max_results : int = 25
+var _is_submitting : bool = false
+var _in_flight_score : int = 0
+var _pending_submit_score : int = 0
+var _pending_load_after_submit : bool = false
 
 func _ready() -> void:
 	if gpgs_enabled and has_plugin():
 		_init_plugin()
 		sign_in()
+
+func _notification(what : int) -> void:
+	if what == NOTIFICATION_APPLICATION_RESUMED and gpgs_enabled and has_plugin():
+		if _is_signed_in:
+			_flush_pending_score()
+		else:
+			sign_in()
 
 func has_plugin() -> bool:
 	if OS.get_name() != "Android":
@@ -62,6 +74,7 @@ func _init_plugin() -> void:
 	plugin.connect(&"userAuthenticated", _on_user_authenticated)
 	plugin.connect(&"currentPlayerLoaded", _on_current_player_loaded)
 	plugin.connect(&"topScoresLoaded", _on_top_scores_loaded)
+	plugin.connect(&"scoreLoaded", _on_player_score_loaded)
 	plugin.connect(&"scoreSubmitted", _on_score_submitted)
 
 func sign_in() -> void:
@@ -80,12 +93,40 @@ func sign_in() -> void:
 func submit_score(score : int) -> void:
 	if score <= 0 or not gpgs_enabled or not has_plugin() or leaderboard_id.is_empty():
 		return
+	_pending_submit_score = maxi(_pending_submit_score, score)
+	if GameManager is GM:
+		var gm : GM = GameManager
+		gm.queue_global_score(_pending_submit_score)
 	_init_plugin()
-	var plugin : Object = _get_plugin()
-	if plugin != null:
-		plugin.call(&"submitScore", leaderboard_id, score)
+	if not _is_signed_in:
+		sign_in()
+		return
+	_flush_pending_score()
 
-func load_top_scores(span : int = SPAN_ALL_TIME, max_results : int = 15) -> void:
+func _get_effective_pending_score() -> int:
+	var best_pending : int = _pending_submit_score
+	if GameManager is GM:
+		var gm : GM = GameManager
+		best_pending = maxi(best_pending, gm.get_unsynced_global_score())
+	return best_pending
+
+func _flush_pending_score() -> bool:
+	if not _is_signed_in or not gpgs_enabled or not has_plugin() or leaderboard_id.is_empty():
+		return false
+	if _is_submitting:
+		return true
+	var score_to_send : int = _get_effective_pending_score()
+	if score_to_send <= 0:
+		return false
+	var plugin : Object = _get_plugin()
+	if plugin == null:
+		return false
+	_is_submitting = true
+	_in_flight_score = score_to_send
+	plugin.call(&"submitScore", leaderboard_id, score_to_send)
+	return true
+
+func load_top_scores(span : int = SPAN_ALL_TIME, max_results : int = 25) -> void:
 	_request_id += 1
 	var req_id : int = _request_id
 
@@ -117,7 +158,20 @@ func load_top_scores(span : int = SPAN_ALL_TIME, max_results : int = 15) -> void
 		plugin.call(&"signIn")
 		return
 
+	_pending_span = span
+	_pending_max_results = max_results
+	if _flush_pending_score():
+		_pending_load_after_submit = true
+		return
+	_fetch_scores_now(span, max_results)
+
+func _fetch_scores_now(span : int, max_results : int) -> void:
+	var plugin : Object = _get_plugin()
+	if plugin == null:
+		global_scores_failed.emit("Play Games unavailable.\nCheck connection & try again.")
+		return
 	plugin.call(&"loadTopScores", leaderboard_id, span, COLLECTION_PUBLIC, clampi(max_results, 1, 25), true)
+	plugin.call(&"loadPlayerScore", leaderboard_id, span, COLLECTION_PUBLIC)
 
 func _on_user_authenticated(is_auth : bool) -> void:
 	_is_signed_in = is_auth
@@ -129,6 +183,8 @@ func _on_user_authenticated(is_auth : bool) -> void:
 		if _pending_load_after_sign_in:
 			_pending_load_after_sign_in = false
 			load_top_scores(_pending_span, _pending_max_results)
+		else:
+			_flush_pending_score()
 	elif _pending_load_after_sign_in:
 		_pending_load_after_sign_in = false
 		global_scores_failed.emit("Sign in to Google Play Games\nto view Global Scores.")
@@ -138,8 +194,39 @@ func _on_current_player_loaded(player_json : String) -> void:
 	_current_player_id = str(data.get("playerId", ""))
 	_current_player_name = str(data.get("displayName", ""))
 
-func _on_score_submitted(_is_submitted : bool, _lb_id : String) -> void:
-	pass
+func _on_score_submitted(is_submitted : bool, _lb_id : String) -> void:
+	var submitted_val : int = _in_flight_score
+	_is_submitting = false
+	_in_flight_score = 0
+	if is_submitted:
+		if _pending_submit_score <= submitted_val:
+			_pending_submit_score = 0
+		if GameManager is GM:
+			var gm : GM = GameManager
+			gm.mark_global_score_synced(submitted_val)
+		if _get_effective_pending_score() > submitted_val:
+			_flush_pending_score()
+			return
+	if _pending_load_after_submit:
+		_pending_load_after_submit = false
+		await get_tree().create_timer(0.35).timeout
+		_fetch_scores_now(_pending_span, _pending_max_results)
+
+func _on_player_score_loaded(_lb_id : String, json_data : String) -> void:
+	var row : Dictionary = _parse_dict(json_data)
+	var raw_score : int = _to_int(row.get("rawScore", 0))
+	if raw_score <= 0:
+		player_score_loaded.emit({})
+		return
+	var rank : int = _to_int(row.get("rank", 0))
+	var fallback_name : String = _current_player_name if not _current_player_name.is_empty() else "YOU"
+	var disp_name : String = str(row.get("scoreHolderDisplayName", fallback_name))
+	player_score_loaded.emit({
+		"rank": rank,
+		"name": disp_name,
+		"score": raw_score,
+		"is_player": true,
+	})
 
 func _on_top_scores_loaded(_lb_id : String, json_data : String) -> void:
 	var data : Dictionary = _parse_dict(json_data)

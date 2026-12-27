@@ -157,6 +157,8 @@ var stats : Dictionary = {
 }
 var badges : Array[String] = []
 var daily_bonus_claimed_today : int = 0
+var pending_global_score : int = 0
+var synced_global_best : int = 0
 var auto_start_run : bool = false
 
 var _save_dirty : bool = false
@@ -347,6 +349,25 @@ func record_firefly_collected() -> void:
 	if total_f >= 100:
 		_try_unlock_badge("firefly_100")
 
+func queue_global_score(score : int) -> void:
+	if score > pending_global_score:
+		pending_global_score = score
+		_save_dirty = true
+
+func get_unsynced_global_score() -> int:
+	var local_best : int = maxi(to_int(stats.get("best_score", 0)), pending_global_score)
+	if pending_global_score > 0:
+		return maxi(pending_global_score, local_best if local_best > synced_global_best else 0)
+	if local_best > synced_global_best:
+		return local_best
+	return 0
+
+func mark_global_score_synced(submitted_score : int) -> void:
+	synced_global_best = maxi(synced_global_best, submitted_score)
+	if pending_global_score <= submitted_score:
+		pending_global_score = 0
+	save_game()
+
 func record_run_end(final_score : int) -> void:
 	var total_r : int = to_int(stats.get("total_runs", 0)) + 1
 	stats["total_runs"] = total_r
@@ -357,9 +378,11 @@ func record_run_end(final_score : int) -> void:
 		_try_unlock_badge("runs_10")
 	if total_r >= 50:
 		_try_unlock_badge("runs_50")
-	if final_score > 0 and PlayGames is PlayGamesManager:
-		var pg : PlayGamesManager = PlayGames
-		pg.submit_score(final_score)
+	if final_score > 0:
+		queue_global_score(final_score)
+		if PlayGames is PlayGamesManager:
+			var pg : PlayGamesManager = PlayGames
+			pg.submit_score(final_score)
 	save_game()
 
 func _advance_missions(m_type : String, amount : int, is_max_value : bool) -> void:
@@ -410,6 +433,8 @@ func save() -> Dictionary:
 		"daily_missions": daily_missions,
 		"stats": stats,
 		"badges": badges,
+		"pending_global_score": pending_global_score,
+		"synced_global_best": synced_global_best,
 	}
 	return save_dict
 
@@ -457,6 +482,8 @@ func load_game() -> void:
 	fireflies = maxi(to_int(saved_dict.get("fireflies", 0)), 0)
 	streak_days = maxi(to_int(saved_dict.get("streak_days", 0)), 0)
 	best_streak = maxi(to_int(saved_dict.get("best_streak", 0)), 0)
+	pending_global_score = maxi(to_int(saved_dict.get("pending_global_score", 0)), 0)
+	synced_global_best = maxi(to_int(saved_dict.get("synced_global_best", 0)), 0)
 	var raw_last : Variant = saved_dict.get("last_play_date")
 	if raw_last is String:
 		last_play_date = raw_last
