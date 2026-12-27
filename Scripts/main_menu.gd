@@ -3,6 +3,7 @@ extends Control
 class_name MainMenu
 
 @onready var play: TextureButton = $VBoxContainer/Play
+@onready var title_label: Label = $Label
 @onready var hub: TextureButton = $VBoxContainer/GridContainer/Hub
 @onready var hub_label: Label = $VBoxContainer/GridContainer/Hub/Label
 @onready var high_scores: TextureButton = $VBoxContainer/GridContainer/HighScores
@@ -26,3 +27,11 @@ func refresh_status() -> void:
 	else:
 		hub_label.text = "Daily & Skins"
 		hub_label.remove_theme_color_override(&"font_color")
+
+func apply_safe_top(top_px : int) -> void:
+	if is_instance_valid(title_label):
+		title_label.offset_top = float(top_px)
+		title_label.offset_bottom = float(top_px + 84)
+	if is_instance_valid(status_label):
+		status_label.offset_top = float(top_px + 86)
+		status_label.offset_bottom = float(top_px + 118)

@@ -21,10 +21,10 @@ script = ExtResource("1_tbhn7")
 [node name="TapAnimation" parent="Player" unique_id=225658560 instance=ExtResource("5_k8082")]
 
 [node name="Camera2D" type="Camera2D" parent="." unique_id=1280683753]
-process_callback = 0
 zoom = Vector2(2.438, 2.438)
+process_callback = 0
 
-[node name="BiomeParticles" type="CPUParticles2D" parent="Camera2D"]
+[node name="BiomeParticles" type="CPUParticles2D" parent="Camera2D" unique_id=1098879815]
 amount = 18
 lifetime = 3.5
 preprocess = 2.0
@@ -35,7 +35,6 @@ spread = 25.0
 gravity = Vector2(-12, 4)
 initial_velocity_min = 6.0
 initial_velocity_max = 16.0
-scale_amount_min = 1.0
 scale_amount_max = 2.0
 color = Color(0.75, 0.85, 0.95, 0.3)
 
@@ -44,6 +43,5 @@ color = Color(0.75, 0.85, 0.95, 0.3)
 [node name="Ground" parent="." unique_id=1948788087 instance=ExtResource("4_pvji5")]
 
 [node name="CaveDarkness" type="CanvasModulate" parent="." unique_id=400933203]
-color = Color(1, 1, 1, 1)
 
 [node name="UI" parent="." unique_id=2026493923 instance=ExtResource("7_ryjxh")]

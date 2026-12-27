@@ -187,6 +187,7 @@ theme_override_constants/separation = 8
 
 [node name="FooterRow" type="HBoxContainer" parent="Panel/MarginContainer/VBox"]
 layout_mode = 2
+theme_override_constants/separation = 14
 alignment = 1
 
 [node name="BackButton" type="TextureButton" parent="Panel/MarginContainer/VBox/FooterRow"]
@@ -210,3 +211,12 @@ theme_override_font_sizes/font_size = 26
 text = "Back"
 horizontal_alignment = 1
 vertical_alignment = 1
+
+[node name="PlayGamesBtn" type="Button" parent="Panel/MarginContainer/VBox/FooterRow"]
+unique_name_in_owner = true
+visible = false
+custom_minimum_size = Vector2(138, 48)
+layout_mode = 2
+size_flags_vertical = 4
+theme_override_font_sizes/font_size = 22
+text = "Play Games"

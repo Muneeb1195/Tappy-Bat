@@ -23,6 +23,23 @@ const COLLECTION_PUBLIC : int = 0
 
 @export_group("Play Console IDs")
 @export var leaderboard_id : String = "CgkIwNvQpfEZEAIQAg"
+@export var achievement_ids : Dictionary = {
+	"first_flight": "",
+	"runs_10": "",
+	"runs_50": "",
+	"score_10": "",
+	"score_25": "",
+	"score_50": "",
+	"score_100": "",
+	"cliffs_100": "",
+	"cliffs_500": "",
+	"firefly_10": "",
+	"firefly_25": "",
+	"firefly_100": "",
+	"streak_3": "",
+	"streak_7": "",
+	"skins_3": "",
+}
 
 var _is_signed_in : bool = false
 var _signals_connected : bool = false
@@ -165,6 +182,34 @@ func load_top_scores(span : int = SPAN_ALL_TIME, max_results : int = 25) -> void
 		return
 	_fetch_scores_now(span, max_results)
 
+func show_native_leaderboard() -> void:
+	if not gpgs_enabled or not has_plugin() or leaderboard_id.is_empty():
+		return
+	_init_plugin()
+	if not _is_signed_in:
+		sign_in()
+		return
+	var plugin : Object = _get_plugin()
+	if plugin != null:
+		plugin.call(&"showLeaderboard", leaderboard_id)
+
+func unlock_achievement_for_badge(badge_id : String) -> void:
+	if not gpgs_enabled or not has_plugin() or not _is_signed_in:
+		return
+	var ach_id : String = str(achievement_ids.get(badge_id, ""))
+	if ach_id.is_empty():
+		return
+	var plugin : Object = _get_plugin()
+	if plugin != null:
+		plugin.call(&"unlockAchievement", ach_id)
+
+func sync_unlocked_badges() -> void:
+	if not _is_signed_in or not (GameManager is GM):
+		return
+	var gm : GM = GameManager
+	for badge_id : String in gm.badges:
+		unlock_achievement_for_badge(badge_id)
+
 func _fetch_scores_now(span : int, max_results : int) -> void:
 	var plugin : Object = _get_plugin()
 	if plugin == null:
@@ -180,6 +225,7 @@ func _on_user_authenticated(is_auth : bool) -> void:
 		var plugin : Object = _get_plugin()
 		if plugin != null:
 			plugin.call(&"loadCurrentPlayer", false)
+		sync_unlocked_badges()
 		if _pending_load_after_sign_in:
 			_pending_load_after_sign_in = false
 			load_top_scores(_pending_span, _pending_max_results)

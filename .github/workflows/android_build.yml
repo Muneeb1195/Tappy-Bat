@@ -108,13 +108,17 @@ jobs:
                       ps.append(0)
                   return (ps[0], ps[1], ps[2])
 
-              candidates = [parse_ver(cur_ver)]
+              cur_tuple = parse_ver(cur_ver)
+              tag_candidates = []
               tags_out = subprocess.check_output(["git", "tag", "--list", "v*"], text=True).strip()
               for t in tags_out.splitlines():
                   if re.match(r'^v\d+\.\d+(\.\d+)?$', t.strip()):
-                      candidates.append(parse_ver(t.strip()[1:]))
-              best = max(candidates)
-              new_ver = f"{best[0]}.{best[1]}.{best[2] + 1}"
+                      tag_candidates.append(parse_ver(t.strip()[1:]))
+              if not tag_candidates or cur_tuple > max(tag_candidates):
+                  new_ver = f"{cur_tuple[0]}.{cur_tuple[1]}.{cur_tuple[2]}"
+              else:
+                  best = max(tag_candidates)
+                  new_ver = f"{best[0]}.{best[1]}.{best[2] + 1}"
 
           with open("export_presets.cfg", "r", encoding="utf-8") as f:
               ep = f.read()

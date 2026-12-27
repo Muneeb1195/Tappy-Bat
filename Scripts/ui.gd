@@ -231,6 +231,12 @@ func _apply_safe_area() -> void:
 	if OS.get_name() == "Android" and (inset_top > 0 or cutout_bottom > 0):
 		status_bar_h = maxi(48, maxi(inset_top, cutout_bottom))
 
+	if is_instance_valid(main_menu):
+		var menu_top : int = 48
+		if OS.get_name() == "Android" and (inset_top > 0 or cutout_bottom > 0):
+			menu_top = maxi(48, status_bar_h + 24)
+		main_menu.apply_safe_top(menu_top)
+
 	var corner_x : int = 12
 	if OS.get_name() == "Android" and inset_top > 0:
 		corner_x = clampi(roundi(float(inset_top) * 0.35), 16, 28)

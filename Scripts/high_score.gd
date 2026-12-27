@@ -9,6 +9,7 @@ const TAB_STATS : int = 2
 @onready var title_label : Label = %TitleLabel
 @onready var list_container : VBoxContainer = %ListContainer
 @onready var back_button : TextureButton = %BackButton
+@onready var play_games_btn : Button = %PlayGamesBtn
 @onready var local_tab : TextureButton = %LocalTab
 @onready var global_tab : TextureButton = %GlobalTab
 @onready var stats_tab : TextureButton = %StatsTab
@@ -30,6 +31,7 @@ func _ready() -> void:
 	all_time_btn.pressed.connect(_select_span.bind(PlayGamesManager.SPAN_ALL_TIME))
 	weekly_btn.pressed.connect(_select_span.bind(PlayGamesManager.SPAN_WEEKLY))
 	daily_btn.pressed.connect(_select_span.bind(PlayGamesManager.SPAN_DAILY))
+	play_games_btn.pressed.connect(_on_play_games_pressed)
 	if not PlayGames.global_scores_loaded.is_connected(_on_global_scores_loaded):
 		PlayGames.global_scores_loaded.connect(_on_global_scores_loaded)
 	if not PlayGames.global_scores_failed.is_connected(_on_global_scores_failed):
@@ -57,7 +59,12 @@ func _update_tab_styles() -> void:
 	global_tab.modulate = active_col if _active_tab == TAB_GLOBAL else idle_col
 	stats_tab.modulate = active_col if _active_tab == TAB_STATS else idle_col
 	span_row.visible = (_active_tab == TAB_GLOBAL)
+	play_games_btn.visible = (_active_tab == TAB_GLOBAL and PlayGames.gpgs_enabled and (PlayGames.has_plugin() or OS.is_debug_build()))
 	_update_span_styles()
+
+func _on_play_games_pressed() -> void:
+	Audio.play_tap()
+	PlayGames.show_native_leaderboard()
 
 func _update_span_styles() -> void:
 	var active_col : Color = Color(1.0, 0.92, 0.68, 1.0)

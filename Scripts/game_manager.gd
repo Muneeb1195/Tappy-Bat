@@ -407,6 +407,9 @@ func _try_unlock_badge(badge_id : String) -> void:
 	if badges.has(badge_id):
 		return
 	badges.append(badge_id)
+	if PlayGames is PlayGamesManager:
+		var pg : PlayGamesManager = PlayGames
+		pg.unlock_achievement_for_badge(badge_id)
 	for b : Dictionary in BADGES:
 		if str(b.get("id", "")) == badge_id:
 			badge_unlocked.emit(str(b.get("title", badge_id)))
