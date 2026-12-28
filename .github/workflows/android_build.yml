@@ -788,10 +788,32 @@ jobs:
               return src
 
           def patch_manifest(xml: str) -> str:
+              if "xmlns:tools=" not in xml and "<manifest" in xml:
+                  xml = re.sub(
+                      r'(<manifest\b[^>]*)(>)',
+                      r'\1 xmlns:tools="http://schemas.android.com/tools"\2',
+                      xml,
+                      count=1,
+                  )
+              remove_perms = [
+                  "android.permission.BLUETOOTH",
+                  "android.permission.BLUETOOTH_ADMIN",
+                  "android.permission.BLUETOOTH_CONNECT",
+                  "android.permission.BLUETOOTH_SCAN",
+                  "android.permission.BLUETOOTH_ADVERTISE",
+                  "android.permission.NEARBY_WIFI_DEVICES",
+              ]
+              perm_lines = "".join(
+                  f'    <uses-permission android:name="{p}" tools:node="remove" />\n'
+                  for p in remove_perms
+                  if p not in xml
+              )
+              if perm_lines and "<application" in xml:
+                  xml = xml.replace("<application", perm_lines + "    <application", 1)
               receiver_tag = '        <receiver android:name="com.godot.game.DailyReminderReceiver" android:exported="false" />\n'
-              if "DailyReminderReceiver" in xml or "</application>" not in xml:
-                  return xml
-              return xml.replace("</application>", receiver_tag + "    </application>", 1)
+              if "DailyReminderReceiver" not in xml and "</application>" in xml:
+                  xml = xml.replace("</application>", receiver_tag + "    </application>", 1)
+              return xml
 
           def patch_gradle(txt: str) -> str:
               dep = "    implementation 'com.google.android.play:app-update:2.1.0'\n"
