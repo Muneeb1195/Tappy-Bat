@@ -37,9 +37,9 @@ FEATURES
 How far can you fly before the cave catches you?
 ```
 
-### Release Notes — `v1.5.1` (max 500 chars)
+### Release Notes — `v1.5.2` (max 500 chars)
 ```text
-v1.5.1
+v1.5.2
 • Hardware-VSync frame pacing & live Graphics/FPS settings (Perf/Native res, 60/90/120/Max FPS, FPS HUD).
 • Optional Daily Reminder Alerts (toggleable in Settings), 7-day escalating streak rewards & 3/3 daily mission bonus.
 • More reliable Google Play Games Global Leaderboards (Top 25, auto-sync, native Play Games button).
