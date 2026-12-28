@@ -29,21 +29,21 @@ FEATURES
 • Pure One-Tap Arcade Controls: Instant, responsive tapping with smooth high-refresh-rate (90/120Hz) physics-interpolated flight, echolocation sonar pulses, and haptic feedback.
 • 6 Dynamic Cave Biomes: Smoothly crossfade through Dusk Cavern, Amethyst Grotto, Bioluminescent Hollow, Crimson Abyss, Frozen Cavern, and Golden Catacombs every 20 points, with ambient biome particles and moving cliffs past score 30.
 • Shield Orbs & Clean Swoop Streaks: Collect rare glowing Shield Orbs past score 20 for a protective pixel-art bubble, and chain 3 centered Clean Swoop passes for a bonus Firefly.
-• Daily Streaks, Missions, Fireflies & 9 Bat Skins: Collect glowing Fireflies, complete 3 rotating daily missions, unlock 15 milestone badges, and customize your bat with 9 pixel-art skins.
-• Warm Dark Cave Audio: Soft low-pass SFX and 7 ambient cave tracks, with Music/SFX sliders, Next Song skip, and Haptics toggle in the dedicated Settings menu (reachable from Main Menu or Pause).
-• Milestone Ranks & Leaderboards: Climb from BRONZE (10+) and SILVER (25+) to GOLD (50+) and MASTER (100+), with Local Top 5 and optional Google Play Games Global Leaderboards (All-Time, Weekly, Daily).
+• Daily Streaks, Missions, Fireflies & 9 Bat Skins: Collect glowing Fireflies, keep an escalating 7-day login streak (with optional daily reminder alerts), complete 3 rotating daily missions for a bonus chest, unlock 15 milestone badges, and customize your bat with 9 pixel-art skins.
+• Warm Dark Cave Audio & Live Settings: Soft low-pass SFX and 7 ambient cave tracks, plus live Music/SFX sliders, Next Song skip, Haptics toggle, Graphics & FPS options (Perf/Native resolution, 60/90/120/Max FPS, optional FPS counter), and Daily Alerts toggle in Settings.
+• Milestone Ranks & Leaderboards: Climb from BRONZE (10+) and SILVER (25+) to GOLD (50+) and MASTER (100+), with Local Top 5 and optional Google Play Games Global Leaderboards (Top 25 across All-Time, Weekly, and Daily, plus native Play Games view).
 • Playable Offline & Ad-Free: No ads, no in-app purchases, and full offline play — internet is only used for optional Google Play Leaderboards.
 
 How far can you fly before the cave catches you?
 ```
 
-### Release Notes — `v1.5.0` (max 500 chars)
+### Release Notes — `v1.5.1` (max 500 chars)
 ```text
-v1.5.0
-• Refreshed pixel-art UI & new dedicated Settings menu (Music/SFX sliders, track skip, haptics).
-• Smoother single-pass biome crossfades & high-refresh-rate (90/120Hz) physics interpolation.
-• 6 dynamic cave biomes, Shield Orbs, Clean Swoop streaks & moving cliffs past score 30.
-• 9 pixel-art bat skins, Fireflies, daily streaks, 3 daily missions & 15 badges.
+v1.5.1
+• Hardware-VSync frame pacing & live Graphics/FPS settings (Perf/Native res, 60/90/120/Max FPS, FPS HUD).
+• Optional Daily Reminder Alerts (toggleable in Settings), 7-day escalating streak rewards & 3/3 daily mission bonus.
+• More reliable Google Play Games Global Leaderboards (Top 25, auto-sync, native Play Games button).
+• Polished status-bar HUD, adaptive Android icon, smoother bat flap & Play In-App Updates.
 ```
 
 ---
