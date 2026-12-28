@@ -156,7 +156,11 @@ var stats : Dictionary = {
 	"best_score": 0,
 }
 var badges : Array[String] = []
+const DAILY_ALL_CLEAR_BONUS : int = 25
+const STREAK_REWARDS : Array[int] = [5, 8, 12, 15, 20, 25, 40]
+
 var daily_bonus_claimed_today : int = 0
+var daily_all_clear_claimed : bool = false
 var pending_global_score : int = 0
 var synced_global_best : int = 0
 var auto_start_run : bool = false
@@ -256,7 +260,8 @@ func _check_daily_refresh() -> void:
 			streak_days = 1
 		best_streak = maxi(best_streak, streak_days)
 		last_play_date = today
-		var bonus : int = mini(2 + streak_days, 10)
+		var day_idx : int = posmod(streak_days - 1, STREAK_REWARDS.size())
+		var bonus : int = STREAK_REWARDS[day_idx]
 		fireflies += bonus
 		daily_bonus_claimed_today = bonus
 		fireflies_changed.emit(fireflies)
@@ -265,6 +270,7 @@ func _check_daily_refresh() -> void:
 	if daily_date != today or daily_missions.size() != 3:
 		daily_date = today
 		daily_missions = _generate_daily_missions(today)
+		daily_all_clear_claimed = false
 		changed = true
 
 	if streak_days >= 3:
@@ -402,6 +408,39 @@ func _advance_missions(m_type : String, amount : int, is_max_value : bool) -> vo
 			fireflies_changed.emit(fireflies)
 			mission_completed.emit(str(mission.get("title", "Mission")), reward)
 			_save_dirty = true
+			if not daily_all_clear_claimed and daily_missions.size() > 0 and get_completed_mission_count() >= daily_missions.size():
+				daily_all_clear_claimed = true
+				fireflies += DAILY_ALL_CLEAR_BONUS
+				fireflies_changed.emit(fireflies)
+				mission_completed.emit("ALL 3 MISSIONS CLEAR!", DAILY_ALL_CLEAR_BONUS)
+				_save_dirty = true
+
+func get_closest_mission_nudge() -> String:
+	var best_ratio : float = -1.0
+	var best_text : String = ""
+	for mission : Dictionary in daily_missions:
+		if to_bool(mission.get("completed", false)):
+			continue
+		var target : int = maxi(to_int(mission.get("target", 1)), 1)
+		var progress : int = to_int(mission.get("progress", 0))
+		var left : int = maxi(target - progress, 0)
+		if left <= 0:
+			continue
+		var ratio : float = float(progress) / float(target)
+		if ratio > best_ratio:
+			best_ratio = ratio
+			var reward : int = to_int(mission.get("reward", 5))
+			var m_type : String = str(mission.get("type", ""))
+			match m_type:
+				"cliffs":
+					best_text = "%d cliff%s from +%d Fireflies!" % [left, "" if left == 1 else "s", reward]
+				"fireflies":
+					best_text = "%d firefl%s from +%d bonus!" % [left, "y" if left == 1 else "ies", reward]
+				"runs":
+					best_text = "%d flight%s from +%d Fireflies!" % [left, "" if left == 1 else "s", reward]
+				"best_run":
+					best_text = "Reach %d for +%d Fireflies!" % [target, reward]
+	return best_text
 
 func _try_unlock_badge(badge_id : String) -> void:
 	if badges.has(badge_id):
@@ -434,6 +473,7 @@ func save() -> Dictionary:
 		"last_play_date": last_play_date,
 		"daily_date": daily_date,
 		"daily_missions": daily_missions,
+		"daily_all_clear_claimed": daily_all_clear_claimed,
 		"stats": stats,
 		"badges": badges,
 		"pending_global_score": pending_global_score,
@@ -493,6 +533,7 @@ func load_game() -> void:
 	var raw_daily : Variant = saved_dict.get("daily_date")
 	if raw_daily is String:
 		daily_date = raw_daily
+	daily_all_clear_claimed = to_bool(saved_dict.get("daily_all_clear_claimed", false))
 	var raw_skin : Variant = saved_dict.get("selected_skin")
 	if raw_skin is String:
 		selected_skin = raw_skin

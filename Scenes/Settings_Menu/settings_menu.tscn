@@ -221,13 +221,24 @@ layout_mode = 2
 theme_override_font_sizes/font_size = 24
 text = "FPS: Max"
 
-[node name="FpsHudButton" type="Button" parent="Panel/MarginContainer/ContentVBox"]
-unique_name_in_owner = true
-custom_minimum_size = Vector2(176, 40)
+[node name="GraphicsRow2" type="HBoxContainer" parent="Panel/MarginContainer/ContentVBox"]
 layout_mode = 2
-size_flags_horizontal = 4
-theme_override_font_sizes/font_size = 24
+theme_override_constants/separation = 12
+alignment = 1
+
+[node name="FpsHudButton" type="Button" parent="Panel/MarginContainer/ContentVBox/GraphicsRow2"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(158, 42)
+layout_mode = 2
+theme_override_font_sizes/font_size = 22
 text = "FPS HUD: OFF"
+
+[node name="RemindersButton" type="Button" parent="Panel/MarginContainer/ContentVBox/GraphicsRow2"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(158, 42)
+layout_mode = 2
+theme_override_font_sizes/font_size = 22
+text = "Alerts: ON"
 
 [node name="Spacer" type="Control" parent="Panel/MarginContainer/ContentVBox"]
 layout_mode = 2

@@ -223,6 +223,15 @@ jobs:
           import os, re, sys, zipfile
 
           IMPORTS = [
+              "android.Manifest",
+              "android.app.AlarmManager",
+              "android.app.NotificationChannel",
+              "android.app.NotificationManager",
+              "android.app.PendingIntent",
+              "android.content.Context",
+              "android.content.Intent",
+              "android.content.SharedPreferences",
+              "android.content.pm.PackageManager",
               "android.os.Build",
               "android.view.Display",
               "android.view.Surface",
@@ -234,14 +243,245 @@ jobs:
               "android.view.WindowInsets",
               "android.view.WindowInsetsController",
               "android.view.WindowManager",
+              "com.google.android.play.core.appupdate.AppUpdateInfo",
+              "com.google.android.play.core.appupdate.AppUpdateManager",
+              "com.google.android.play.core.appupdate.AppUpdateManagerFactory",
+              "com.google.android.play.core.install.InstallStateUpdatedListener",
+              "com.google.android.play.core.install.model.AppUpdateType",
+              "com.google.android.play.core.install.model.InstallStatus",
+              "com.google.android.play.core.install.model.UpdateAvailability",
+              "java.io.BufferedReader",
+              "java.io.File",
+              "java.io.FileReader",
               "java.util.Collections",
               "java.util.Set",
               "java.util.WeakHashMap",
           ]
 
+          RECEIVER_JAVA = """package com.godot.game;
+
+          import android.Manifest;
+          import android.app.AlarmManager;
+          import android.app.Notification;
+          import android.app.NotificationChannel;
+          import android.app.NotificationManager;
+          import android.app.PendingIntent;
+          import android.content.BroadcastReceiver;
+          import android.content.Context;
+          import android.content.Intent;
+          import android.content.pm.PackageManager;
+          import android.os.Build;
+          import java.io.BufferedReader;
+          import java.io.File;
+          import java.io.FileReader;
+
+          public class DailyReminderReceiver extends BroadcastReceiver {
+              public static final String CHANNEL_ID = "tappy_bat_daily";
+              public static final int NOTIF_ID = 1001;
+              public static final String EXTRA_STEP = "reminder_step";
+              private static final long[] NEXT_DELAYS_MS = new long[] {
+                  24L * 60L * 60L * 1000L,
+                  48L * 60L * 60L * 1000L,
+                  72L * 60L * 60L * 1000L
+              };
+              private static final String[] TITLES = new String[] {
+                  "🦇 Your bat is getting bored!",
+                  "🔥 Save your streak!",
+                  "✨ Fresh Daily Missions!",
+                  "🏆 Defend your rank!",
+                  "🌟 Fireflies are glowing...",
+                  "🌙 Night flight time!",
+                  "💎 Cave treasures await!",
+                  "⚡ Quick 1-minute run?",
+                  "🦋 Bonus Fireflies inside!",
+                  "👑 Crown awaits in the deep!",
+                  "🎯 Beat your personal best!",
+                  "🦇 The cave misses you!"
+              };
+              private static final String[] BODIES = new String[] {
+                  "Come flap through the cave and grab today's Fireflies.",
+                  "One quick flight keeps your daily streak alive!",
+                  "3 new cave missions are ready for bonus Fireflies.",
+                  "Others are climbing the Global Leaderboard — beat your best!",
+                  "You're getting closer to unlocking your next bat skin!",
+                  "The stalactites are waiting. How far can you fly tonight?",
+                  "Log in today to claim your daily streak Firefly bonus!",
+                  "Got a spare minute? Try setting a new high score!",
+                  "Today's cave is lit up with Fireflies — come collect them.",
+                  "Fly deep, dodge cliffs, and climb the daily rankings!",
+                  "One more tap could be your best run yet!",
+                  "Stretch those wings and swoop back into Tappy Bat!"
+              };
+
+              public static boolean areRemindersEnabled(Context context) {
+                  File flagFile = new File(context.getFilesDir(), "reminders_enabled.txt");
+                  if (!flagFile.exists()) {
+                      return true;
+                  }
+                  try (BufferedReader br = new BufferedReader(new FileReader(flagFile))) {
+                      String line = br.readLine();
+                      return line == null || !line.trim().equals("0");
+                  } catch (Throwable ignored) {
+                      return true;
+                  }
+              }
+
+              public static PendingIntent buildPendingIntent(Context context, int step) {
+                  Intent intent = new Intent(context, DailyReminderReceiver.class);
+                  intent.putExtra(EXTRA_STEP, step);
+                  int flags = PendingIntent.FLAG_UPDATE_CURRENT;
+                  if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {
+                      flags |= PendingIntent.FLAG_IMMUTABLE;
+                  }
+                  return PendingIntent.getBroadcast(context, NOTIF_ID, intent, flags);
+              }
+
+              public static void schedule(Context context, long delayMs, int step) {
+                  try {
+                      if (!areRemindersEnabled(context)) {
+                          return;
+                      }
+                      AlarmManager am = (AlarmManager) context.getSystemService(Context.ALARM_SERVICE);
+                      if (am == null) {
+                          return;
+                      }
+                      long triggerAt = System.currentTimeMillis() + delayMs;
+                      PendingIntent pi = buildPendingIntent(context, step);
+                      if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {
+                          am.setAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, triggerAt, pi);
+                      } else {
+                          am.set(AlarmManager.RTC_WAKEUP, triggerAt, pi);
+                      }
+                  } catch (Throwable ignored) {
+                  }
+              }
+
+              @Override
+              public void onReceive(Context context, Intent intent) {
+                  try {
+                      if (!areRemindersEnabled(context)) {
+                          return;
+                      }
+                      if (Build.VERSION.SDK_INT >= 33) {
+                          if (context.checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS)
+                                  != PackageManager.PERMISSION_GRANTED) {
+                              return;
+                          }
+                      }
+                      NotificationManager nm =
+                              (NotificationManager) context.getSystemService(Context.NOTIFICATION_SERVICE);
+                      if (nm == null) {
+                          return;
+                      }
+                      if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+                          NotificationChannel channel = new NotificationChannel(
+                                  CHANNEL_ID,
+                                  "Daily Reminders",
+                                  NotificationManager.IMPORTANCE_DEFAULT
+                          );
+                          channel.setDescription("Daily reminders to keep your Tappy Bat streak alive.");
+                          nm.createNotificationChannel(channel);
+                      }
+
+                      int step = (intent != null) ? intent.getIntExtra(EXTRA_STEP, 0) : 0;
+                      Intent openIntent = new Intent(context, GodotApp.class);
+                      openIntent.setFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TOP);
+                      int flags = PendingIntent.FLAG_UPDATE_CURRENT;
+                      if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {
+                          flags |= PendingIntent.FLAG_IMMUTABLE;
+                      }
+                      PendingIntent pi = PendingIntent.getActivity(context, 0, openIntent, flags);
+
+                      int idx = ((int) (System.currentTimeMillis() / 86400000L) + step * 3) % TITLES.length;
+                      if (idx < 0) {
+                          idx += TITLES.length;
+                      }
+                      Notification.Builder builder = (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O)
+                              ? new Notification.Builder(context, CHANNEL_ID)
+                              : new Notification.Builder(context);
+                      builder.setSmallIcon(context.getApplicationInfo().icon)
+                              .setContentTitle(TITLES[idx])
+                              .setContentText(BODIES[idx])
+                              .setContentIntent(pi)
+                              .setAutoCancel(true);
+                      nm.notify(NOTIF_ID, builder.build());
+
+                      if (step >= 0 && step < NEXT_DELAYS_MS.length) {
+                          schedule(context, NEXT_DELAYS_MS[step], step + 1);
+                      }
+                  } catch (Throwable ignored) {
+                  }
+              }
+          }
+          """
+
           HELPER_METHODS = """
               private final Set<SurfaceView> hookedSurfaces =
                       Collections.newSetFromMap(new WeakHashMap<>());
+              private AppUpdateManager appUpdateManager;
+              private InstallStateUpdatedListener updateListener;
+
+              private void checkForPlayUpdate() {
+                  try {
+                      appUpdateManager = AppUpdateManagerFactory.create(this);
+                      updateListener = state -> {
+                          try {
+                              if (state.installStatus() == InstallStatus.DOWNLOADED && appUpdateManager != null) {
+                                  appUpdateManager.completeUpdate();
+                              }
+                          } catch (Throwable ignored) {
+                          }
+                      };
+                      appUpdateManager.registerListener(updateListener);
+                      appUpdateManager.getAppUpdateInfo().addOnSuccessListener(info -> {
+                          try {
+                              if (info.updateAvailability() == UpdateAvailability.UPDATE_AVAILABLE
+                                      && info.isUpdateTypeAllowed(AppUpdateType.FLEXIBLE)) {
+                                  appUpdateManager.startUpdateFlowForResult(
+                                          info,
+                                          AppUpdateType.FLEXIBLE,
+                                          this,
+                                          2002
+                                  );
+                              }
+                          } catch (Throwable ignored) {
+                          }
+                      });
+                  } catch (Throwable ignored) {
+                  }
+              }
+
+              private void resumePlayUpdateIfDownloaded() {
+                  try {
+                      if (appUpdateManager == null) {
+                          return;
+                      }
+                      appUpdateManager.getAppUpdateInfo().addOnSuccessListener(info -> {
+                          try {
+                              if (info.installStatus() == InstallStatus.DOWNLOADED && appUpdateManager != null) {
+                                  appUpdateManager.completeUpdate();
+                              }
+                          } catch (Throwable ignored) {
+                          }
+                      });
+                  } catch (Throwable ignored) {
+                  }
+              }
+
+              private int getRequestedTargetFps() {
+                  File fpsFile = new File(getFilesDir(), "target_fps.txt");
+                  if (!fpsFile.exists()) {
+                      return 60;
+                  }
+                  try (BufferedReader br = new BufferedReader(new FileReader(fpsFile))) {
+                      String line = br.readLine();
+                      if (line != null && !line.trim().isEmpty()) {
+                          return Integer.parseInt(line.trim());
+                      }
+                  } catch (Throwable ignored) {
+                  }
+                  return 60;
+              }
 
               private void reapplyImmersiveMode(Window window) {
                   if (window == null) {
@@ -286,27 +526,45 @@ jobs:
                       }
                       Display.Mode currentMode = display.getMode();
                       Display.Mode bestMode = currentMode;
+                      int requestedFps = getRequestedTargetFps();
                       float bestRate = currentMode.getRefreshRate();
-                      for (Display.Mode mode : display.getSupportedModes()) {
-                          if (mode.getPhysicalWidth() == currentMode.getPhysicalWidth()
-                                  && mode.getPhysicalHeight() == currentMode.getPhysicalHeight()
-                                  && mode.getRefreshRate() > bestRate) {
-                              bestRate = mode.getRefreshRate();
-                              bestMode = mode;
+                      if (requestedFps <= 0) {
+                          for (Display.Mode mode : display.getSupportedModes()) {
+                              if (mode.getPhysicalWidth() == currentMode.getPhysicalWidth()
+                                      && mode.getPhysicalHeight() == currentMode.getPhysicalHeight()
+                                      && mode.getRefreshRate() > bestRate) {
+                                  bestRate = mode.getRefreshRate();
+                                  bestMode = mode;
+                              }
+                          }
+                      } else {
+                          float target = (float) requestedFps;
+                          float bestDiff = Float.MAX_VALUE;
+                          for (Display.Mode mode : display.getSupportedModes()) {
+                              if (mode.getPhysicalWidth() == currentMode.getPhysicalWidth()
+                                      && mode.getPhysicalHeight() == currentMode.getPhysicalHeight()) {
+                                  float diff = Math.abs(mode.getRefreshRate() - target);
+                                  if (diff < bestDiff) {
+                                      bestDiff = diff;
+                                      bestMode = mode;
+                                      bestRate = mode.getRefreshRate();
+                                  }
+                              }
                           }
                       }
+                      float surfaceRate = (requestedFps > 0) ? (float) requestedFps : bestRate;
                       WindowManager.LayoutParams lp = window.getAttributes();
                       if (lp.preferredDisplayModeId != bestMode.getModeId()
-                              || lp.preferredRefreshRate != bestRate) {
+                              || lp.preferredRefreshRate != surfaceRate) {
                           lp.preferredDisplayModeId = bestMode.getModeId();
-                          lp.preferredRefreshRate = bestRate;
+                          lp.preferredRefreshRate = surfaceRate;
                           window.setAttributes(lp);
                       }
                       reapplyImmersiveMode(window);
 
                       View decor = window.getDecorView();
                       if (decor != null) {
-                          hookSurfaceViews(decor, bestRate);
+                          hookSurfaceViews(decor, surfaceRate);
                       }
                   } catch (Throwable ignored) {
                   }
@@ -352,15 +610,68 @@ jobs:
                       if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
                           surface.setFrameRate(
                                   rate,
-                                  Surface.FRAME_RATE_COMPATIBILITY_FIXED_SOURCE,
+                                  Surface.FRAME_RATE_COMPATIBILITY_DEFAULT,
                                   Surface.CHANGE_FRAME_RATE_ALWAYS
                           );
                       } else if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
                           surface.setFrameRate(
                                   rate,
-                                  Surface.FRAME_RATE_COMPATIBILITY_FIXED_SOURCE
+                                  Surface.FRAME_RATE_COMPATIBILITY_DEFAULT
                           );
                       }
+                  } catch (Throwable ignored) {
+                  }
+              }
+
+              private void initDailyNotifications() {
+                  try {
+                      if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+                          NotificationManager nm = (NotificationManager) getSystemService(Context.NOTIFICATION_SERVICE);
+                          if (nm != null) {
+                              NotificationChannel channel = new NotificationChannel(
+                                      DailyReminderReceiver.CHANNEL_ID,
+                                      "Daily Reminders",
+                                      NotificationManager.IMPORTANCE_DEFAULT
+                              );
+                              channel.setDescription("Daily reminders to keep your Tappy Bat streak alive.");
+                              nm.createNotificationChannel(channel);
+                          }
+                      }
+                      if (Build.VERSION.SDK_INT >= 33) {
+                          SharedPreferences prefs = getSharedPreferences("tappy_bat_prefs", Context.MODE_PRIVATE);
+                          if (!prefs.getBoolean("asked_notif_perm", false)) {
+                              prefs.edit().putBoolean("asked_notif_perm", true).apply();
+                              if (checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS)
+                                      != PackageManager.PERMISSION_GRANTED) {
+                                  requestPermissions(new String[] { Manifest.permission.POST_NOTIFICATIONS }, 2001);
+                              }
+                          }
+                      }
+                  } catch (Throwable ignored) {
+                  }
+              }
+
+              private void cancelDailyReminder() {
+                  try {
+                      AlarmManager am = (AlarmManager) getSystemService(Context.ALARM_SERVICE);
+                      if (am != null) {
+                          am.cancel(DailyReminderReceiver.buildPendingIntent(this, 0));
+                      }
+                      NotificationManager nm = (NotificationManager) getSystemService(Context.NOTIFICATION_SERVICE);
+                      if (nm != null) {
+                          nm.cancel(DailyReminderReceiver.NOTIF_ID);
+                      }
+                  } catch (Throwable ignored) {
+                  }
+              }
+
+              private void scheduleDailyReminderIfEnabled() {
+                  try {
+                      if (!DailyReminderReceiver.areRemindersEnabled(this)) {
+                          cancelDailyReminder();
+                          return;
+                      }
+                      DailyReminderReceiver.schedule(this, 22L * 60L * 60L * 1000L, 0);
                   } catch (Throwable ignored) {
                   }
               }
@@ -405,24 +716,40 @@ jobs:
               src = inject_or_add_method(
                   src,
                   r'\b(?:public|protected)\s+void\s+onCreate\s*\([^)]*\)\s*\{',
-                  "applyHighRefreshRate();",
+                  "applyHighRefreshRate(); initDailyNotifications(); checkForPlayUpdate();",
                   """
               @Override
               public void onCreate(Bundle savedInstanceState) {
                   super.onCreate(savedInstanceState);
                   applyHighRefreshRate();
+                  initDailyNotifications();
+                  checkForPlayUpdate();
               }
           """,
               )
               src = inject_or_add_method(
                   src,
                   r'\b(?:public|protected)\s+void\s+onResume\s*\([^)]*\)\s*\{',
-                  "applyHighRefreshRate();",
+                  "applyHighRefreshRate(); cancelDailyReminder(); resumePlayUpdateIfDownloaded();",
                   """
               @Override
               protected void onResume() {
                   super.onResume();
                   applyHighRefreshRate();
+                  cancelDailyReminder();
+                  resumePlayUpdateIfDownloaded();
+              }
+          """,
+              )
+              src = inject_or_add_method(
+                  src,
+                  r'\b(?:public|protected)\s+void\s+onStop\s*\([^)]*\)\s*\{',
+                  "scheduleDailyReminderIfEnabled();",
+                  """
+              @Override
+              protected void onStop() {
+                  super.onStop();
+                  scheduleDailyReminderIfEnabled();
               }
           """,
               )
@@ -460,22 +787,65 @@ jobs:
               src = src[:last_brace] + HELPER_METHODS + "\n" + src[last_brace:]
               return src
 
+          def patch_manifest(xml: str) -> str:
+              receiver_tag = '        <receiver android:name="com.godot.game.DailyReminderReceiver" android:exported="false" />\n'
+              if "DailyReminderReceiver" in xml or "</application>" not in xml:
+                  return xml
+              return xml.replace("</application>", receiver_tag + "    </application>", 1)
+
+          def patch_gradle(txt: str) -> str:
+              dep = "    implementation 'com.google.android.play:app-update:2.1.0'\n"
+              if "com.google.android.play:app-update" in txt:
+                  return txt
+              m = re.search(r'\bdependencies\s*\{\s*\n', txt)
+              if not m:
+                  return txt
+              return txt[:m.end()] + dep + txt[m.end():]
+
           zip_path = sys.argv[1]
           tmp_zip = zip_path + ".tmp"
           replaced = False
+          receiver_path = None
+          manifest_patched = False
+          gradle_patched = False
           with zipfile.ZipFile(zip_path, "r") as zin, zipfile.ZipFile(tmp_zip, "w", zipfile.ZIP_DEFLATED) as zout:
               for item in zin.infolist():
                   if item.filename.endswith("com/godot/game/GodotApp.java"):
                       orig = zin.read(item.filename).decode("utf-8")
                       patched = patch_godot_app(orig)
                       zout.writestr(item, patched.encode("utf-8"))
+                      receiver_path = item.filename.replace("GodotApp.java", "DailyReminderReceiver.java")
                       replaced = True
                       print(f"Patched {item.filename} (preserved original template)")
+                  elif item.filename.endswith("AndroidManifest.xml"):
+                      orig_xml = zin.read(item.filename).decode("utf-8")
+                      if "com.godot.game.GodotApp" in orig_xml or "<application" in orig_xml:
+                          new_xml = patch_manifest(orig_xml)
+                          if new_xml != orig_xml:
+                              manifest_patched = True
+                              print(f"Registered DailyReminderReceiver in {item.filename}")
+                          zout.writestr(item, new_xml.encode("utf-8"))
+                      else:
+                          zout.writestr(item, zin.read(item.filename))
+                  elif item.filename.endswith("build.gradle") and (item.filename == "build.gradle" or item.filename.endswith("dataLib/build.gradle")):
+                      orig_g = zin.read(item.filename).decode("utf-8")
+                      new_g = patch_gradle(orig_g)
+                      if new_g != orig_g:
+                          gradle_patched = True
+                          print(f"Added play:app-update to {item.filename}")
+                      zout.writestr(item, new_g.encode("utf-8"))
                   else:
                       zout.writestr(item, zin.read(item.filename))
+              if receiver_path:
+                  zout.writestr(receiver_path, RECEIVER_JAVA.encode("utf-8"))
+                  print(f"Added {receiver_path}")
           os.replace(tmp_zip, zip_path)
           if not replaced:
               raise SystemExit("ERROR: com/godot/game/GodotApp.java not found in android_source.zip")
+          if not manifest_patched:
+              print("WARNING: DailyReminderReceiver was not injected into any AndroidManifest.xml")
+          if not gradle_patched:
+              print("WARNING: play:app-update was not injected into any build.gradle")
           PY
           rm -rf /tmp/gpgs_res
 

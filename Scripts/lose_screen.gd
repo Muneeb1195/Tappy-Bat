@@ -31,9 +31,18 @@ func prepare_for_score(score : int, run_fireflies : int = 0) -> void:
 	player_name.modulate = Color.WHITE
 	submit_button.disabled = false
 
-	var best_score : int = maxi(game_manager.get_best_score(), score)
+	var prev_best : int = game_manager.get_best_score()
+	var best_score : int = maxi(prev_best, score)
 	current_score.text = "Score: %02d  Best: %02d" % [score, best_score]
-	run_rewards_label.text = "Fireflies: +%d  |  Missions: %d/3" % [run_fireflies, game_manager.get_completed_mission_count()]
+	var rewards_text : String = "Fireflies: +%d  |  Missions: %d/3" % [run_fireflies, game_manager.get_completed_mission_count()]
+	var nudge : String = ""
+	if score > 0 and prev_best > score and (prev_best - score) <= 5:
+		nudge = "Only %d away from your Best!" % (prev_best - score)
+	elif game_manager.get_completed_mission_count() < game_manager.daily_missions.size():
+		nudge = game_manager.get_closest_mission_nudge()
+	if not nudge.is_empty():
+		rewards_text += "\n" + nudge
+	run_rewards_label.text = rewards_text
 
 	if score >= 100:
 		rank_label.text = "RANK: MASTER"

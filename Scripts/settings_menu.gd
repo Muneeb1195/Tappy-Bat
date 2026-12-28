@@ -16,6 +16,7 @@ const FPS_CYCLE : Array[int] = [60, 90, 120, 0]
 @onready var res_button : Button = %ResButton
 @onready var fps_button : Button = %FpsButton
 @onready var fps_hud_button : Button = %FpsHudButton
+@onready var reminders_button : Button = %RemindersButton
 @onready var version_label : Label = %VersionLabel
 
 func _ready() -> void:
@@ -30,6 +31,7 @@ func _ready() -> void:
 	res_button.pressed.connect(_on_res_pressed)
 	fps_button.pressed.connect(_on_fps_pressed)
 	fps_hud_button.pressed.connect(_on_fps_hud_pressed)
+	reminders_button.pressed.connect(_on_reminders_pressed)
 	version_label.text = "v%s" % str(ProjectSettings.get_setting("application/config/version", "1.4.0"))
 	refresh()
 
@@ -45,6 +47,7 @@ func refresh() -> void:
 	res_button.text = "Res: Native" if Audio.high_res_enabled else "Res: Perf"
 	fps_button.text = "FPS: Max" if Audio.target_fps <= 0 else ("FPS: %d" % Audio.target_fps)
 	fps_hud_button.text = "FPS HUD: ON" if Audio.show_fps_counter else "FPS HUD: OFF"
+	reminders_button.text = "Alerts: ON" if Audio.reminders_enabled else "Alerts: OFF"
 
 func _on_music_volume_changed(value : float) -> void:
 	Audio.set_bus_volume_linear(&"Music", value)
@@ -93,5 +96,11 @@ func _on_fps_hud_pressed() -> void:
 	Audio.show_fps_counter = not Audio.show_fps_counter
 	Audio.save_audio_settings()
 	Audio.apply_graphics_settings()
+	Audio.play_tap()
+	refresh()
+
+func _on_reminders_pressed() -> void:
+	Audio.reminders_enabled = not Audio.reminders_enabled
+	Audio.save_audio_settings()
 	Audio.play_tap()
 	refresh()

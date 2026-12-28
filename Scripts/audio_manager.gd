@@ -41,6 +41,7 @@ var haptics_enabled : bool = true
 var high_res_enabled : bool = false
 var target_fps : int = 60
 var show_fps_counter : bool = false
+var reminders_enabled : bool = true
 
 func _ready() -> void:
 	load_audio_settings()
@@ -84,10 +85,27 @@ func save_audio_settings() -> void:
 	config.set_value("graphics", "high_res", high_res_enabled)
 	config.set_value("graphics", "target_fps", target_fps)
 	config.set_value("graphics", "show_fps", show_fps_counter)
+	config.set_value("notifications", "daily_reminders", reminders_enabled)
 	config.save(AUDIO_SETTINGS_PATH)
+	_sync_android_flags()
+
+func _sync_android_flags() -> void:
+	var rf : FileAccess = FileAccess.open("user://reminders_enabled.txt", FileAccess.WRITE)
+	if rf != null:
+		rf.store_string("1" if reminders_enabled else "0")
+		rf.close()
+	var ff : FileAccess = FileAccess.open("user://target_fps.txt", FileAccess.WRITE)
+	if ff != null:
+		ff.store_string(str(target_fps))
+		ff.close()
 
 func apply_graphics_settings() -> void:
-	Engine.max_fps = target_fps
+	var screen_hz : float = DisplayServer.screen_get_refresh_rate()
+	if target_fps <= 0 or (screen_hz > 0.0 and absf(screen_hz - float(target_fps)) <= 2.5):
+		Engine.max_fps = 0
+	else:
+		Engine.max_fps = target_fps
+	_sync_android_flags()
 	var root_win : Window = get_tree().root
 	if root_win != null:
 		root_win.content_scale_mode = Window.CONTENT_SCALE_MODE_CANVAS_ITEMS if high_res_enabled else Window.CONTENT_SCALE_MODE_VIEWPORT
@@ -127,6 +145,10 @@ func load_audio_settings() -> void:
 	var show_fps_val : Variant = config.get_value("graphics", "show_fps", false)
 	if show_fps_val is bool:
 		show_fps_counter = show_fps_val
+	var reminders_val : Variant = config.get_value("notifications", "daily_reminders", true)
+	if reminders_val is bool:
+		reminders_enabled = reminders_val
+	_sync_android_flags()
 
 func vibrate(duration_ms : int, amplitude : float) -> void:
 	if haptics_enabled:
