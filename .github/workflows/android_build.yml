@@ -974,12 +974,17 @@ jobs:
           mkdir -p /tmp/elf_check
           unzip -q -o "$APK" "lib/arm64-v8a/*.so" -d /tmp/elf_check
           python3 - <<'PY'
-          import glob, re, subprocess
+          import glob, subprocess
           sos = glob.glob("/tmp/elf_check/lib/arm64-v8a/*.so")
           assert sos, "No arm64 .so files found in APK"
           for so in sos:
-              out = subprocess.check_output(["readelf", "-l", so], text=True)
-              aligns = [int(x, 16) for x in re.findall(r'LOAD\s+.*?0x([0-9a-fA-F]+)\s*$', out, re.M | re.S)]
+              out = subprocess.check_output(["readelf", "-lW", so], text=True)
+              aligns = [
+                  int(line.split()[-1], 16)
+                  for line in out.splitlines()
+                  if line.split()[:1] == ["LOAD"]
+              ]
+              assert aligns, f"No LOAD segments found in {so}"
               bad = [hex(a) for a in aligns if a < 0x4000]
               print(f"{so}: alignments={[hex(a) for a in aligns]}")
               if bad:
