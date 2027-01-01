@@ -79,7 +79,7 @@
     <p class="meta">
       <strong>App:</strong> Tappy Bat (<code>com.softwareworks.tappybat</code>)<br>
       <strong>Developer:</strong> SoftwareWorks (Muneeb)<br>
-      <strong>Effective Date:</strong> December 22, 2026
+      <strong>Effective Date:</strong> January 1, 2027
     </p>
 
     <p>
@@ -87,7 +87,8 @@
       The core game is fully playable offline with <strong>no advertisements</strong>
       and <strong>no third-party analytics or tracking SDKs</strong>.
       On Android, Tappy Bat uses optional <strong>Google Play Games Services</strong>
-      solely for global leaderboards.
+      solely for global leaderboards, optional <strong>Google Play In-App Updates</strong>
+      to notify you of new releases, and optional <strong>local-only daily reminder notifications</strong>.
     </p>
 
     <h2>1. Information We Collect</h2>
@@ -106,8 +107,8 @@
       own device inside the app's private sandbox directory:
     </p>
     <ul>
-      <li><strong>High Scores (<code>user://savegame.save</code>):</strong> Player-entered arcade initials/names and Top 5 scores.</li>
-      <li><strong>Audio Preferences (<code>user://audio_settings.cfg</code>):</strong> Music and SFX volume levels.</li>
+      <li><strong>Game Progress (<code>user://savegame.save</code> &amp; <code>.bak</code> backup):</strong> Player-entered arcade initials/names and Top 5 scores, daily login streaks, daily missions, Fireflies, unlocked bat skins, milestone badges, and lifetime run stats.</li>
+      <li><strong>Settings &amp; Preferences (<code>user://audio_settings.cfg</code>, <code>reminders_enabled.txt</code>, <code>target_fps.txt</code>):</strong> Music and SFX volume levels, haptics toggle, graphics/FPS preferences, and Daily Reminder Alerts toggle.</li>
     </ul>
     <p>
       This data never leaves your device and is automatically removed when you uninstall the app
@@ -116,11 +117,13 @@
 
     <h2>3. Device Permissions</h2>
     <p>
-      Tappy Bat requests only the minimum permissions required for gameplay and optional leaderboards:
+      Tappy Bat requests only the minimum permissions required for gameplay, optional leaderboards, and optional local reminders:
     </p>
     <ul>
       <li><strong><code>android.permission.VIBRATE</code>:</strong> Used solely to provide brief haptic feedback when flapping or colliding with obstacles.</li>
-      <li><strong><code>android.permission.INTERNET</code> &amp; <code>ACCESS_NETWORK_STATE</code>:</strong> Used solely by Google Play Games Services to submit and fetch optional global leaderboard scores.</li>
+      <li><strong><code>android.permission.INTERNET</code> &amp; <code>ACCESS_NETWORK_STATE</code>:</strong> Used solely by optional Google Play Games Services leaderboards and Google Play In-App Update checks.</li>
+      <li><strong><code>android.permission.POST_NOTIFICATIONS</code>:</strong> Used solely for optional local daily reminder alerts on Android 13+. Alerts are generated on-device (never sent from external servers) and can be declined or toggled off anytime in Settings.</li>
+      <li><strong><code>android.permission.RECEIVE_BOOT_COMPLETED</code>:</strong> Used solely to restore scheduled local daily reminder alerts after a device reboot when Daily Alerts are enabled.</li>
     </ul>
     <p>
       No camera, microphone, location, contacts, or external storage permissions are requested.

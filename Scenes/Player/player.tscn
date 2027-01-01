@@ -4,10 +4,10 @@
 [ext_resource type="Texture2D" uid="uid://xvxy7mjjp0lr" path="res://Assets/Player/Bat.png" id="4_8oqwi"]
 [ext_resource type="Texture2D" uid="uid://bewblwm7e2gnv" path="res://Assets/Player/Fly.png" id="5_2ifts"]
 [ext_resource type="Texture2D" uid="uid://b8n28gwrant76" path="res://Assets/Player/Death.png" id="5_anvgq"]
-[ext_resource type="Material" path="res://Assets/Shaders/pixel_art_aa.tres" id="6_pxmat"]
+[ext_resource type="Material" uid="uid://qy807wkqdd1u" path="res://Assets/Shaders/pixel_art_aa.tres" id="6_pxmat"]
 
 [sub_resource type="CircleShape2D" id="CircleShape2D_4oow0"]
-radius = 12.0
+radius = 11.0
 
 [sub_resource type="AtlasTexture" id="AtlasTexture_x4rjw"]
 atlas = ExtResource("5_anvgq")
@@ -102,7 +102,7 @@ animations = [{
 }],
 "loop": 1,
 "name": &"Flying",
-"speed": 18.0
+"speed": 15.0
 }, {
 "frames": [{
 "duration": 1.0,
@@ -132,6 +132,7 @@ platform_on_leave = 1
 script = ExtResource("1_fhrga")
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="." unique_id=1345335637]
+position = Vector2(0, 1)
 shape = SubResource("CircleShape2D_4oow0")
 
 [node name="PlayerSprite" type="AnimatedSprite2D" parent="." unique_id=1709680776]

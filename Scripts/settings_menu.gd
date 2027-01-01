@@ -4,15 +4,14 @@ class_name SettingsMenu
 
 const FPS_CYCLE : Array[int] = [60, 90, 120, 0]
 
-@onready var back_button : TextureButton = %BackButton
+@onready var back_button : Button = %BackButton
 @onready var music_slider : HSlider = %MusicSlider
 @onready var sfx_slider : HSlider = %SfxSlider
 @onready var music_percent : Label = %MusicPercent
 @onready var sfx_percent : Label = %SfxPercent
 @onready var track_label : Label = %TrackLabel
-@onready var next_track_button : TextureButton = %NextTrackButton
-@onready var haptics_button : TextureButton = %HapticsButton
-@onready var haptics_label : Label = %HapticsLabel
+@onready var next_track_button : Button = %NextTrackButton
+@onready var haptics_button : Button = %HapticsButton
 @onready var res_button : Button = %ResButton
 @onready var fps_button : Button = %FpsButton
 @onready var fps_hud_button : Button = %FpsHudButton
@@ -43,7 +42,7 @@ func refresh() -> void:
 	music_percent.text = "%d%%" % roundi(music_val * 100.0)
 	sfx_percent.text = "%d%%" % roundi(sfx_val * 100.0)
 	track_label.text = "Track %d / %d" % [Audio.get_current_track_number(), Audio.get_total_track_count()]
-	haptics_label.text = "Vibe: ON" if Audio.haptics_enabled else "Vibe: OFF"
+	haptics_button.text = "Vibe: ON" if Audio.haptics_enabled else "Vibe: OFF"
 	res_button.text = "Res: Native" if Audio.high_res_enabled else "Res: Perf"
 	fps_button.text = "FPS: Max" if Audio.target_fps <= 0 else ("FPS: %d" % Audio.target_fps)
 	fps_hud_button.text = "FPS HUD: ON" if Audio.show_fps_counter else "FPS HUD: OFF"
@@ -74,7 +73,7 @@ func _on_haptics_pressed() -> void:
 	Audio.play_tap()
 	if Audio.haptics_enabled:
 		Audio.vibrate(20, 0.4)
-	haptics_label.text = "Vibe: ON" if Audio.haptics_enabled else "Vibe: OFF"
+	haptics_button.text = "Vibe: ON" if Audio.haptics_enabled else "Vibe: OFF"
 
 func _on_res_pressed() -> void:
 	Audio.high_res_enabled = not Audio.high_res_enabled

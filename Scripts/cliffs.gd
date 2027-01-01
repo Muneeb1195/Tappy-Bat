@@ -48,6 +48,9 @@ func _setup_bottom() -> void:
 
 func _physics_process(delta: float) -> void:
 	position.x += speed * delta
+	if position.x < -900.0:
+		queue_free()
+		return
 	if move_amplitude > 0.0 and not is_zero_approx(speed):
 		_move_time += delta * move_speed
 		position.y = _base_y + sin(_move_time) * move_amplitude
@@ -60,6 +63,9 @@ func set_rock_textures(up_tex : Texture2D, down_tex : Texture2D) -> void:
 
 func _set_speed(new_speed : float) -> void:
 	speed = new_speed
+
+func get_gap_center_y() -> float:
+	return position.y + (top.position.y + bottom.position.y) * 0.5
 
 func _on_point_scored(body: CharacterBody2D) -> void:
 	if _scored:

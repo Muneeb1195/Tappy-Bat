@@ -4,10 +4,10 @@
 [ext_resource type="Material" path="res://Assets/Shaders/pixel_art_aa.tres" id="2_pxmat"]
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_g1s6f"]
-size = Vector2(280, 20)
+size = Vector2(800, 20)
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_en7kh"]
-size = Vector2(280, 10)
+size = Vector2(800, 10)
 
 [node name="Ground" type="StaticBody2D" unique_id=1225747346]
 collision_mask = 2

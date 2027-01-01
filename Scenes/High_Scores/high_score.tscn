@@ -1,23 +1,7 @@
-[gd_scene load_steps=7 format=3 uid="uid://dbbso5uwwuxgj"]
+[gd_scene load_steps=3 format=3 uid="uid://dbbso5uwwuxgj"]
 
 [ext_resource type="Script" uid="uid://cc8fytr14chsx" path="res://Scripts/high_score.gd" id="1_script"]
-[ext_resource type="Texture2D" path="res://Assets/UI/Box_9slice.png" id="2_box9"]
 [ext_resource type="FontFile" uid="uid://dnic8o2f6k5lt" path="res://Assets/Fonts/Kenney Blocks.ttf" id="3_font"]
-[ext_resource type="Texture2D" uid="uid://dtsspwscwogj" path="res://Assets/UI/Rectangle.png" id="4_rectn"]
-[ext_resource type="Texture2D" uid="uid://blitexo0onxhx" path="res://Assets/UI/Rectangle_pressed.png" id="5_rectp"]
-[ext_resource type="Texture2D" uid="uid://bvybv4h83wfrf" path="res://Assets/UI/Rectangle_hover.png" id="6_recth"]
-
-[sub_resource type="AtlasTexture" id="AtlasTexture_pill_n"]
-atlas = ExtResource("4_rectn")
-region = Rect2(0, 8, 32, 17)
-
-[sub_resource type="AtlasTexture" id="AtlasTexture_pill_p"]
-atlas = ExtResource("5_rectp")
-region = Rect2(0, 8, 32, 17)
-
-[sub_resource type="AtlasTexture" id="AtlasTexture_pill_h"]
-atlas = ExtResource("6_recth")
-region = Rect2(0, 8, 32, 17)
 
 [node name="HighScore" type="Control" unique_id=1578750227]
 layout_mode = 3
@@ -28,7 +12,7 @@ grow_horizontal = 2
 grow_vertical = 2
 script = ExtResource("1_script")
 
-[node name="Panel" type="NinePatchRect" parent="."]
+[node name="Panel" type="PanelContainer" parent="."]
 custom_minimum_size = Vector2(480, 620)
 layout_mode = 1
 anchors_preset = 8
@@ -42,29 +26,13 @@ offset_right = 240.0
 offset_bottom = 310.0
 grow_horizontal = 2
 grow_vertical = 2
-texture = ExtResource("2_box9")
-patch_margin_left = 64
-patch_margin_top = 64
-patch_margin_right = 64
-patch_margin_bottom = 64
+theme_type_variation = &"ObsidianPanel"
 
-[node name="MarginContainer" type="MarginContainer" parent="Panel"]
-layout_mode = 1
-anchors_preset = 15
-anchor_right = 1.0
-anchor_bottom = 1.0
-grow_horizontal = 2
-grow_vertical = 2
-theme_override_constants/margin_left = 34
-theme_override_constants/margin_top = 50
-theme_override_constants/margin_right = 34
-theme_override_constants/margin_bottom = 50
-
-[node name="VBox" type="VBoxContainer" parent="Panel/MarginContainer"]
+[node name="VBox" type="VBoxContainer" parent="Panel"]
 layout_mode = 2
 theme_override_constants/separation = 10
 
-[node name="TitleLabel" type="Label" parent="Panel/MarginContainer/VBox"]
+[node name="TitleLabel" type="Label" parent="Panel/VBox"]
 unique_name_in_owner = true
 layout_mode = 2
 theme_override_colors/font_color = Color(0.968627, 0.843137, 0.592157, 1)
@@ -73,150 +41,100 @@ theme_override_font_sizes/font_size = 30
 text = "HIGH SCORES"
 horizontal_alignment = 1
 
-[node name="TabRow" type="HBoxContainer" parent="Panel/MarginContainer/VBox"]
+[node name="TabRow" type="HBoxContainer" parent="Panel/VBox"]
 layout_mode = 2
 theme_override_constants/separation = 10
 alignment = 1
 
-[node name="LocalTab" type="TextureButton" parent="Panel/MarginContainer/VBox/TabRow"]
+[node name="LocalTab" type="Button" parent="Panel/VBox/TabRow"]
 unique_name_in_owner = true
-custom_minimum_size = Vector2(104, 52)
+custom_minimum_size = Vector2(112, 48)
 layout_mode = 2
-texture_normal = SubResource("AtlasTexture_pill_n")
-texture_pressed = SubResource("AtlasTexture_pill_p")
-texture_hover = SubResource("AtlasTexture_pill_h")
-ignore_texture_size = true
-stretch_mode = 5
-
-[node name="Label" type="Label" parent="Panel/MarginContainer/VBox/TabRow/LocalTab"]
-layout_mode = 1
-anchors_preset = 15
-anchor_right = 1.0
-anchor_bottom = 1.0
-grow_horizontal = 2
-grow_vertical = 2
+theme_type_variation = &"PrimaryButton"
 theme_override_font_sizes/font_size = 24
 text = "Local"
-horizontal_alignment = 1
-vertical_alignment = 1
 
-[node name="GlobalTab" type="TextureButton" parent="Panel/MarginContainer/VBox/TabRow"]
+[node name="GlobalTab" type="Button" parent="Panel/VBox/TabRow"]
 unique_name_in_owner = true
-custom_minimum_size = Vector2(104, 52)
+custom_minimum_size = Vector2(112, 48)
 layout_mode = 2
-texture_normal = SubResource("AtlasTexture_pill_n")
-texture_pressed = SubResource("AtlasTexture_pill_p")
-texture_hover = SubResource("AtlasTexture_pill_h")
-ignore_texture_size = true
-stretch_mode = 5
-
-[node name="Label" type="Label" parent="Panel/MarginContainer/VBox/TabRow/GlobalTab"]
-layout_mode = 1
-anchors_preset = 15
-anchor_right = 1.0
-anchor_bottom = 1.0
-grow_horizontal = 2
-grow_vertical = 2
 theme_override_font_sizes/font_size = 24
 text = "Global"
-horizontal_alignment = 1
-vertical_alignment = 1
 
-[node name="StatsTab" type="TextureButton" parent="Panel/MarginContainer/VBox/TabRow"]
+[node name="StatsTab" type="Button" parent="Panel/VBox/TabRow"]
 unique_name_in_owner = true
-custom_minimum_size = Vector2(104, 52)
+custom_minimum_size = Vector2(112, 48)
 layout_mode = 2
-texture_normal = SubResource("AtlasTexture_pill_n")
-texture_pressed = SubResource("AtlasTexture_pill_p")
-texture_hover = SubResource("AtlasTexture_pill_h")
-ignore_texture_size = true
-stretch_mode = 5
-
-[node name="Label" type="Label" parent="Panel/MarginContainer/VBox/TabRow/StatsTab"]
-layout_mode = 1
-anchors_preset = 15
-anchor_right = 1.0
-anchor_bottom = 1.0
-grow_horizontal = 2
-grow_vertical = 2
 theme_override_font_sizes/font_size = 24
 text = "Stats"
-horizontal_alignment = 1
-vertical_alignment = 1
 
-[node name="SpanRow" type="HBoxContainer" parent="Panel/MarginContainer/VBox"]
+[node name="SpanRow" type="HBoxContainer" parent="Panel/VBox"]
 unique_name_in_owner = true
 visible = false
 layout_mode = 2
 theme_override_constants/separation = 8
 alignment = 1
 
-[node name="AllTimeBtn" type="Button" parent="Panel/MarginContainer/VBox/SpanRow"]
+[node name="AllTimeBtn" type="Button" parent="Panel/VBox/SpanRow"]
 unique_name_in_owner = true
-custom_minimum_size = Vector2(96, 34)
+custom_minimum_size = Vector2(104, 44)
 layout_mode = 2
+theme_type_variation = &"PrimaryButton"
 theme_override_font_sizes/font_size = 22
 text = "All-Time"
 
-[node name="WeeklyBtn" type="Button" parent="Panel/MarginContainer/VBox/SpanRow"]
+[node name="WeeklyBtn" type="Button" parent="Panel/VBox/SpanRow"]
 unique_name_in_owner = true
-custom_minimum_size = Vector2(90, 34)
+custom_minimum_size = Vector2(96, 44)
 layout_mode = 2
 theme_override_font_sizes/font_size = 22
 text = "Weekly"
 
-[node name="DailyBtn" type="Button" parent="Panel/MarginContainer/VBox/SpanRow"]
+[node name="DailyBtn" type="Button" parent="Panel/VBox/SpanRow"]
 unique_name_in_owner = true
-custom_minimum_size = Vector2(84, 34)
+custom_minimum_size = Vector2(90, 44)
 layout_mode = 2
 theme_override_font_sizes/font_size = 22
 text = "Daily"
 
-[node name="ScrollContainer" type="ScrollContainer" parent="Panel/MarginContainer/VBox"]
+[node name="Well" type="PanelContainer" parent="Panel/VBox"]
+custom_minimum_size = Vector2(0, 320)
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_vertical = 3
+theme_type_variation = &"WellPanel"
+
+[node name="ScrollContainer" type="ScrollContainer" parent="Panel/VBox/Well"]
 layout_mode = 2
 size_flags_horizontal = 3
 size_flags_vertical = 3
 clip_contents = true
 horizontal_scroll_mode = 0
 
-[node name="ListContainer" type="VBoxContainer" parent="Panel/MarginContainer/VBox/ScrollContainer"]
+[node name="ListContainer" type="VBoxContainer" parent="Panel/VBox/Well/ScrollContainer"]
 unique_name_in_owner = true
 layout_mode = 2
 size_flags_horizontal = 3
 theme_override_constants/separation = 8
 
-[node name="FooterRow" type="HBoxContainer" parent="Panel/MarginContainer/VBox"]
+[node name="FooterRow" type="HBoxContainer" parent="Panel/VBox"]
 layout_mode = 2
 theme_override_constants/separation = 14
 alignment = 1
 
-[node name="BackButton" type="TextureButton" parent="Panel/MarginContainer/VBox/FooterRow"]
+[node name="BackButton" type="Button" parent="Panel/VBox/FooterRow"]
 unique_name_in_owner = true
-custom_minimum_size = Vector2(120, 56)
+custom_minimum_size = Vector2(136, 52)
 layout_mode = 2
-texture_normal = SubResource("AtlasTexture_pill_n")
-texture_pressed = SubResource("AtlasTexture_pill_p")
-texture_hover = SubResource("AtlasTexture_pill_h")
-ignore_texture_size = true
-stretch_mode = 5
-
-[node name="Label" type="Label" parent="Panel/MarginContainer/VBox/FooterRow/BackButton"]
-layout_mode = 1
-anchors_preset = 15
-anchor_right = 1.0
-anchor_bottom = 1.0
-grow_horizontal = 2
-grow_vertical = 2
-theme_override_font_sizes/font_size = 26
+theme_override_font_sizes/font_size = 24
 text = "Back"
-horizontal_alignment = 1
-vertical_alignment = 1
 
-[node name="PlayGamesBtn" type="Button" parent="Panel/MarginContainer/VBox/FooterRow"]
+[node name="PlayGamesBtn" type="Button" parent="Panel/VBox/FooterRow"]
 unique_name_in_owner = true
 visible = false
-custom_minimum_size = Vector2(138, 48)
+custom_minimum_size = Vector2(154, 52)
 layout_mode = 2
 size_flags_vertical = 4
+theme_type_variation = &"PrimaryButton"
 theme_override_font_sizes/font_size = 22
 text = "Play Games"

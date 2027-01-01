@@ -1,7 +1,6 @@
 [gd_scene format=3 uid="uid://u33cu5kgnkht"]
 
 [ext_resource type="Script" uid="uid://dbyvr41vb4bga" path="res://Scripts/audio_manager.gd" id="1_6xhi2"]
-[ext_resource type="AudioStream" uid="uid://dsfn5xemvhdyq" path="res://Assets/Music/Background Music.mp3" id="2_fy06a"]
 [ext_resource type="AudioStream" uid="uid://d0705fpsvqx3b" path="res://Assets/Sound Effects/Click.wav" id="3_tia25"]
 [ext_resource type="AudioStream" uid="uid://dflx4s8kiji8s" path="res://Assets/Sound Effects/Death.wav" id="4_cw2xk"]
 [ext_resource type="AudioStream" uid="uid://dhx0w5r6fitul" path="res://Assets/Sound Effects/Fly.wav" id="5_1riyo"]
@@ -17,7 +16,6 @@ process_mode = 3
 script = ExtResource("1_6xhi2")
 
 [node name="BGAudio" type="AudioStreamPlayer" parent="." unique_id=1728436841]
-stream = ExtResource("2_fy06a")
 bus = &"Music"
 
 [node name="Tap" type="AudioStreamPlayer" parent="." unique_id=227944616]
@@ -60,7 +58,7 @@ bus = &"SFX"
 
 [node name="Pause" type="AudioStreamPlayer" parent="." unique_id=1012029887]
 stream = ExtResource("10_pause")
-volume_db = -3.0
+volume_db = -5.5
 bus = &"SFX"
 
 [node name="Collect" type="AudioStreamPlayer" parent="." unique_id=986760920]

@@ -1,17 +1,14 @@
-[gd_scene load_steps=11 format=3 uid="uid://c1ijswxhol7ff"]
+[gd_scene load_steps=4 format=3 uid="uid://c1ijswxhol7ff"]
 
-[ext_resource type="Texture2D" uid="uid://dtsspwscwogj" path="res://Assets/UI/Rectangle.png" id="1_1nlmd"]
 [ext_resource type="Script" path="res://Scripts/main_menu.gd" id="1_ljqv0"]
-[ext_resource type="Texture2D" uid="uid://blitexo0onxhx" path="res://Assets/UI/Rectangle_pressed.png" id="2_6b8lr"]
 [ext_resource type="FontFile" uid="uid://dnic8o2f6k5lt" path="res://Assets/Fonts/Kenney Blocks.ttf" id="2_wnuqd"]
-[ext_resource type="Texture2D" uid="uid://bvybv4h83wfrf" path="res://Assets/UI/Rectangle_hover.png" id="3_lmxhl"]
 
 [sub_resource type="LabelSettings" id="LabelSettings_title"]
 font = ExtResource("2_wnuqd")
 font_size = 56
 font_color = Color(0.968627, 0.843137, 0.592157, 1)
 outline_size = 8
-outline_color = Color(0.12, 0.08, 0.14, 1)
+outline_color = Color(0.06, 0.035, 0.095, 1)
 shadow_size = 4
 shadow_color = Color(0, 0, 0, 0.65)
 shadow_offset = Vector2(3, 4)
@@ -20,22 +17,10 @@ shadow_offset = Vector2(3, 4)
 font_size = 28
 font_color = Color(0.968627, 0.843137, 0.592157, 1)
 outline_size = 4
-outline_color = Color(0.12, 0.08, 0.14, 1)
+outline_color = Color(0.06, 0.035, 0.095, 1)
 shadow_size = 2
 shadow_color = Color(0, 0, 0, 0.65)
 shadow_offset = Vector2(1, 2)
-
-[sub_resource type="AtlasTexture" id="AtlasTexture_btn_normal"]
-atlas = ExtResource("1_1nlmd")
-region = Rect2(0, 8, 32, 17)
-
-[sub_resource type="AtlasTexture" id="AtlasTexture_btn_pressed"]
-atlas = ExtResource("2_6b8lr")
-region = Rect2(0, 8, 32, 17)
-
-[sub_resource type="AtlasTexture" id="AtlasTexture_btn_hover"]
-atlas = ExtResource("3_lmxhl")
-region = Rect2(0, 8, 32, 17)
 
 [node name="MainMenu" type="Control"]
 layout_mode = 3
@@ -81,37 +66,22 @@ anchor_left = 0.5
 anchor_top = 1.0
 anchor_right = 0.5
 anchor_bottom = 1.0
-offset_left = -160.0
-offset_top = -320.0
-offset_right = 160.0
-offset_bottom = -32.0
+offset_left = -180.0
+offset_top = -300.0
+offset_right = 180.0
+offset_bottom = -36.0
 grow_horizontal = 2
 grow_vertical = 0
-theme_override_constants/separation = 18
+theme_override_constants/separation = 16
 alignment = 2
 
-[node name="Play" type="TextureButton" parent="VBoxContainer"]
-modulate = Color(1, 0.96, 0.84, 1)
-custom_minimum_size = Vector2(208, 110)
+[node name="Play" type="Button" parent="VBoxContainer"]
+custom_minimum_size = Vector2(228, 76)
 layout_mode = 2
 size_flags_horizontal = 4
-texture_normal = SubResource("AtlasTexture_btn_normal")
-texture_pressed = SubResource("AtlasTexture_btn_pressed")
-texture_hover = SubResource("AtlasTexture_btn_hover")
-ignore_texture_size = true
-stretch_mode = 5
-
-[node name="Label" type="Label" parent="VBoxContainer/Play"]
-layout_mode = 1
-anchors_preset = 15
-anchor_right = 1.0
-anchor_bottom = 1.0
-grow_horizontal = 2
-grow_vertical = 2
-theme_override_font_sizes/font_size = 38
+theme_type_variation = &"PrimaryButton"
+theme_override_font_sizes/font_size = 40
 text = "PLAY"
-horizontal_alignment = 1
-vertical_alignment = 1
 
 [node name="GridContainer" type="GridContainer" parent="VBoxContainer"]
 layout_mode = 2
@@ -120,86 +90,27 @@ theme_override_constants/h_separation = 14
 theme_override_constants/v_separation = 12
 columns = 2
 
-[node name="Hub" type="TextureButton" parent="VBoxContainer/GridContainer"]
-custom_minimum_size = Vector2(144, 76)
+[node name="Hub" type="Button" parent="VBoxContainer/GridContainer"]
+custom_minimum_size = Vector2(162, 60)
 layout_mode = 2
-texture_normal = SubResource("AtlasTexture_btn_normal")
-texture_pressed = SubResource("AtlasTexture_btn_pressed")
-texture_hover = SubResource("AtlasTexture_btn_hover")
-ignore_texture_size = true
-stretch_mode = 5
-
-[node name="Label" type="Label" parent="VBoxContainer/GridContainer/Hub"]
-layout_mode = 1
-anchors_preset = 15
-anchor_right = 1.0
-anchor_bottom = 1.0
-grow_horizontal = 2
-grow_vertical = 2
 theme_override_font_sizes/font_size = 24
 text = "Daily & Skins"
-horizontal_alignment = 1
-vertical_alignment = 1
 
-[node name="HighScores" type="TextureButton" parent="VBoxContainer/GridContainer"]
-custom_minimum_size = Vector2(144, 76)
+[node name="HighScores" type="Button" parent="VBoxContainer/GridContainer"]
+custom_minimum_size = Vector2(162, 60)
 layout_mode = 2
-texture_normal = SubResource("AtlasTexture_btn_normal")
-texture_pressed = SubResource("AtlasTexture_btn_pressed")
-texture_hover = SubResource("AtlasTexture_btn_hover")
-ignore_texture_size = true
-stretch_mode = 5
-
-[node name="Label" type="Label" parent="VBoxContainer/GridContainer/HighScores"]
-layout_mode = 1
-anchors_preset = 15
-anchor_right = 1.0
-anchor_bottom = 1.0
-grow_horizontal = 2
-grow_vertical = 2
-theme_override_font_sizes/font_size = 26
+theme_override_font_sizes/font_size = 24
 text = "High Scores"
-horizontal_alignment = 1
-vertical_alignment = 1
 
-[node name="Settings" type="TextureButton" parent="VBoxContainer/GridContainer"]
-custom_minimum_size = Vector2(144, 76)
+[node name="Settings" type="Button" parent="VBoxContainer/GridContainer"]
+custom_minimum_size = Vector2(162, 60)
 layout_mode = 2
-texture_normal = SubResource("AtlasTexture_btn_normal")
-texture_pressed = SubResource("AtlasTexture_btn_pressed")
-texture_hover = SubResource("AtlasTexture_btn_hover")
-ignore_texture_size = true
-stretch_mode = 5
-
-[node name="Label" type="Label" parent="VBoxContainer/GridContainer/Settings"]
-layout_mode = 1
-anchors_preset = 15
-anchor_right = 1.0
-anchor_bottom = 1.0
-grow_horizontal = 2
-grow_vertical = 2
-theme_override_font_sizes/font_size = 26
+theme_override_font_sizes/font_size = 24
 text = "Settings"
-horizontal_alignment = 1
-vertical_alignment = 1
 
-[node name="Exit" type="TextureButton" parent="VBoxContainer/GridContainer"]
-custom_minimum_size = Vector2(144, 76)
+[node name="Exit" type="Button" parent="VBoxContainer/GridContainer"]
+custom_minimum_size = Vector2(162, 60)
 layout_mode = 2
-texture_normal = SubResource("AtlasTexture_btn_normal")
-texture_pressed = SubResource("AtlasTexture_btn_pressed")
-texture_hover = SubResource("AtlasTexture_btn_hover")
-ignore_texture_size = true
-stretch_mode = 5
-
-[node name="Label" type="Label" parent="VBoxContainer/GridContainer/Exit"]
-layout_mode = 1
-anchors_preset = 15
-anchor_right = 1.0
-anchor_bottom = 1.0
-grow_horizontal = 2
-grow_vertical = 2
-theme_override_font_sizes/font_size = 26
+theme_type_variation = &"MutedButton"
+theme_override_font_sizes/font_size = 24
 text = "Exit"
-horizontal_alignment = 1
-vertical_alignment = 1

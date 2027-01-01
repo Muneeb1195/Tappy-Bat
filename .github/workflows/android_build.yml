@@ -233,6 +233,7 @@ jobs:
               "android.content.SharedPreferences",
               "android.content.pm.PackageManager",
               "android.os.Build",
+              "android.os.FileObserver",
               "android.view.Display",
               "android.view.Surface",
               "android.view.SurfaceHolder",
@@ -359,6 +360,10 @@ jobs:
               @Override
               public void onReceive(Context context, Intent intent) {
                   try {
+                      if (intent != null && Intent.ACTION_BOOT_COMPLETED.equals(intent.getAction())) {
+                          schedule(context, 22L * 60L * 60L * 1000L, 0);
+                          return;
+                      }
                       if (!areRemindersEnabled(context)) {
                           return;
                       }
@@ -420,6 +425,48 @@ jobs:
                       Collections.newSetFromMap(new WeakHashMap<>());
               private AppUpdateManager appUpdateManager;
               private InstallStateUpdatedListener updateListener;
+              private FileObserver flagsObserver;
+
+              private void startFlagsObserver() {
+                  try {
+                      if (flagsObserver != null) {
+                          return;
+                      }
+                      File filesDir = getFilesDir();
+                      int mask = FileObserver.CLOSE_WRITE | FileObserver.MOVED_TO;
+                      if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
+                          flagsObserver = new FileObserver(filesDir, mask) {
+                              @Override
+                              public void onEvent(int event, String path) {
+                                  if ("target_fps.txt".equals(path)) {
+                                      runOnUiThread(GodotApp.this::applyHighRefreshRate);
+                                  }
+                              }
+                          };
+                      } else {
+                          flagsObserver = new FileObserver(filesDir.getAbsolutePath(), mask) {
+                              @Override
+                              public void onEvent(int event, String path) {
+                                  if ("target_fps.txt".equals(path)) {
+                                      runOnUiThread(GodotApp.this::applyHighRefreshRate);
+                                  }
+                              }
+                          };
+                      }
+                      flagsObserver.startWatching();
+                  } catch (Throwable ignored) {
+                  }
+              }
+
+              private void stopFlagsObserver() {
+                  try {
+                      if (flagsObserver != null) {
+                          flagsObserver.stopWatching();
+                          flagsObserver = null;
+                      }
+                  } catch (Throwable ignored) {
+                  }
+              }
 
               private void checkForPlayUpdate() {
                   try {
@@ -716,7 +763,7 @@ jobs:
               src = inject_or_add_method(
                   src,
                   r'\b(?:public|protected)\s+void\s+onCreate\s*\([^)]*\)\s*\{',
-                  "applyHighRefreshRate(); initDailyNotifications(); checkForPlayUpdate();",
+                  "applyHighRefreshRate(); initDailyNotifications(); checkForPlayUpdate(); startFlagsObserver();",
                   """
               @Override
               public void onCreate(Bundle savedInstanceState) {
@@ -724,6 +771,19 @@ jobs:
                   applyHighRefreshRate();
                   initDailyNotifications();
                   checkForPlayUpdate();
+                  startFlagsObserver();
+              }
+          """,
+              )
+              src = inject_or_add_method(
+                  src,
+                  r'\b(?:public|protected)\s+void\s+onDestroy\s*\([^)]*\)\s*\{',
+                  "stopFlagsObserver();",
+                  """
+              @Override
+              protected void onDestroy() {
+                  stopFlagsObserver();
+                  super.onDestroy();
               }
           """,
               )
@@ -810,7 +870,20 @@ jobs:
               )
               if perm_lines and "<application" in xml:
                   xml = xml.replace("<application", perm_lines + "    <application", 1)
-              receiver_tag = '        <receiver android:name="com.godot.game.DailyReminderReceiver" android:exported="false" />\n'
+              if "android:appCategory=" not in xml and "<application" in xml:
+                  xml = re.sub(
+                      r'(<application\b[^>]*)(>)',
+                      r'\1 android:appCategory="game"\2',
+                      xml,
+                      count=1,
+                  )
+              receiver_tag = (
+                  '        <receiver android:name="com.godot.game.DailyReminderReceiver" android:exported="true">\n'
+                  '            <intent-filter>\n'
+                  '                <action android:name="android.intent.action.BOOT_COMPLETED" />\n'
+                  '            </intent-filter>\n'
+                  '        </receiver>\n'
+              )
               if "DailyReminderReceiver" not in xml and "</application>" in xml:
                   xml = xml.replace("</application>", receiver_tag + "    </application>", 1)
               return xml
@@ -894,6 +967,26 @@ jobs:
           GODOT_ANDROID_KEYSTORE_RELEASE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
         run: |
           ./godot --headless --export-release "Android-AAB" "builds/${EXPORT_NAME}-${{ steps.ver.outputs.VERSION }}.aab"
+
+      - name: Verify 16KB ELF Alignment
+        run: |
+          APK=$(ls builds/*-arm64-v8a.apk | head -n 1)
+          mkdir -p /tmp/elf_check
+          unzip -q -o "$APK" "lib/arm64-v8a/*.so" -d /tmp/elf_check
+          python3 - <<'PY'
+          import glob, re, subprocess
+          sos = glob.glob("/tmp/elf_check/lib/arm64-v8a/*.so")
+          assert sos, "No arm64 .so files found in APK"
+          for so in sos:
+              out = subprocess.check_output(["readelf", "-l", so], text=True)
+              aligns = [int(x, 16) for x in re.findall(r'LOAD\s+.*?0x([0-9a-fA-F]+)\s*$', out, re.M | re.S)]
+              bad = [hex(a) for a in aligns if a < 0x4000]
+              print(f"{so}: alignments={[hex(a) for a in aligns]}")
+              if bad:
+                  raise SystemExit(f"ERROR: {so} has LOAD alignment < 16KB: {bad}")
+          print("All arm64 native libraries are 16KB aligned!")
+          PY
+          rm -rf /tmp/elf_check
 
       - name: Cleanup Keystore
         if: always()

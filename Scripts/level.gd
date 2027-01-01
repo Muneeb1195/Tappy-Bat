@@ -5,6 +5,7 @@ class_name Level
 @onready var background: Node2D = $Background
 @onready var fore_ground: Node2D = $ForeGround
 @onready var ground: StaticBody2D = $Ground
+@onready var ground_prop_spawner: GroundPropSpawner = $GroundPropSpawner
 @onready var player: Player = $Player
 @onready var camera_2d: Camera2D = $Camera2D
 @onready var biome_particles: CPUParticles2D = $Camera2D/BiomeParticles
@@ -87,6 +88,8 @@ const BIOMES : Array[Dictionary] = [
 	},
 ]
 
+static var _shaders_warmed_up : bool = false
+
 var _base_bg_scroll : float = -20.0
 var _base_fg_scroll : float = -35.0
 var _base_g_scroll : float = -120.0
@@ -147,9 +150,11 @@ func _ready() -> void:
 	_apply_biome_particles(BIOMES[0])
 	_update_camera_zoom()
 	get_viewport().size_changed.connect(_update_camera_zoom)
-	call_deferred(&"_warmup_shaders")
+	if not _shaders_warmed_up:
+		call_deferred(&"_warmup_shaders")
 
 func _warmup_shaders() -> void:
+	_shaders_warmed_up = true
 	var warmup : Node2D = Node2D.new()
 	warmup.position = Vector2.ZERO
 	warmup.z_index = -10
@@ -275,6 +280,7 @@ func _update_biome_tint(score : int) -> void:
 	_crossfade_layer(_parallax_fg, _fg_sprite, fg_tex, 3.5)
 	_crossfade_layer(_parallax_g, _g_sprite, g_tex, 3.5)
 	cliff_spawner.set_biome_textures(up_tex, down_tex, false)
+	ground_prop_spawner.set_biome(tier)
 
 func _update_camera_zoom() -> void:
 	var viewport_height : float = get_viewport_rect().size.y
@@ -288,6 +294,7 @@ func _update_scroll_speeds() -> void:
 	_parallax_bg.autoscroll.x = _base_bg_scroll * speed_scale
 	_parallax_fg.autoscroll.x = _base_fg_scroll * speed_scale
 	_parallax_g.autoscroll.x = _base_g_scroll * speed_scale
+	ground_prop_spawner.set_scroll_speed(_parallax_g.autoscroll.x)
 	cliff_spawner.update_active_cliff_speeds()
 
 func _on_game_started() -> void:
@@ -316,13 +323,11 @@ func on_cliff_scored(is_clean : bool) -> void:
 func _spawn_world_popup(text : String, world_pos : Vector2, color : Color) -> void:
 	var lbl : Label = Label.new()
 	lbl.text = text
-	var settings : LabelSettings = LabelSettings.new()
-	settings.font = POPUP_FONT
-	settings.font_size = 16
-	settings.font_color = color
-	settings.outline_size = 3
-	settings.outline_color = Color(0.12, 0.08, 0.14, 1.0)
-	lbl.label_settings = settings
+	lbl.add_theme_font_override(&"font", POPUP_FONT)
+	lbl.add_theme_font_size_override(&"font_size", 16)
+	lbl.add_theme_color_override(&"font_color", color)
+	lbl.add_theme_constant_override(&"outline_size", 3)
+	lbl.add_theme_color_override(&"font_outline_color", Color(0.12, 0.08, 0.14, 1.0))
 	lbl.position = world_pos + Vector2(-24.0, -8.0)
 	lbl.z_index = 5
 	add_child(lbl)
@@ -390,3 +395,4 @@ func _stop_moving_objects() -> void:
 	_parallax_bg.autoscroll = Vector2.ZERO
 	_parallax_fg.autoscroll = Vector2.ZERO
 	_parallax_g.autoscroll = Vector2.ZERO
+	ground_prop_spawner.set_scroll_speed(0.0)

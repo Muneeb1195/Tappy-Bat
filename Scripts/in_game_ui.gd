@@ -47,8 +47,8 @@ func apply_hud_layout(
 	top_shadow.offset_top = 0.0
 	top_shadow.offset_bottom = float(shadow_h)
 
-	var pause_h : int = row_h - 2
-	var pause_top : int = row_top + 1
+	var pause_h : int = pause_w
+	var pause_top : int = row_top + roundi(float(row_h - pause_h) * 0.5)
 	pause.custom_minimum_size = Vector2(float(pause_w), float(pause_h))
 	pause.offset_left = float(pause_left)
 	pause.offset_right = float(pause_left + pause_w)

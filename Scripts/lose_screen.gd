@@ -5,25 +5,23 @@ class_name LoseScreen
 @onready var current_score: Label = %CurrentScore
 @onready var rank_label: Label = %RankLabel
 @onready var run_rewards_label: Label = %RunRewardsLabel
-@onready var name_row: VBoxContainer = $TextureRect/MarginContainer/VBoxContainer/NameRow
+@onready var name_row: VBoxContainer = $TextureRect/RootVBox/ContentSlot/NameRow
 @onready var player_name: LineEdit = %PlayerName
-@onready var submit_button: TextureButton = %SubmitButton
-@onready var exit_button: TextureButton = $TextureRect/MarginContainer/HBoxContainer/ExitButton
-@onready var home_button: TextureButton = $TextureRect/MarginContainer/HBoxContainer/MainMenu
-@onready var restart: TextureButton = $TextureRect/MarginContainer/HBoxContainer/Restart
-@onready var dialog_box : TextureRect = $TextureRect
+@onready var submit_button: Button = %SubmitButton
+@onready var exit_button: Button = $TextureRect/RootVBox/HBoxContainer/ExitButton
+@onready var home_button: Button = $TextureRect/RootVBox/HBoxContainer/MainMenu
+@onready var restart: Button = $TextureRect/RootVBox/HBoxContainer/Restart
+@onready var dialog_box : Control = $TextureRect
 @onready var game_manager : GM = GameManager
 
 var _submitted : bool = false
-var _base_offset_top : float = 0.0
-var _base_offset_bottom : float = 0.0
 var _current_kb_shift : float = 0.0
 
-func _ready() -> void:
-	_base_offset_top = dialog_box.offset_top
-	_base_offset_bottom = dialog_box.offset_bottom
-
 func prepare_for_score(score : int, run_fireflies : int = 0) -> void:
+	if not is_zero_approx(_current_kb_shift):
+		dialog_box.offset_top += _current_kb_shift
+		dialog_box.offset_bottom += _current_kb_shift
+		_current_kb_shift = 0.0
 	_submitted = false
 	player_name.editable = true
 	player_name.text = ""
@@ -77,9 +75,11 @@ func _process(delta: float) -> void:
 			var kb_height_vp : float = float(kb_height_px) * (viewport_height / float(window_height))
 			target_shift = minf(kb_height_vp * 0.5, 220.0)
 	if not is_equal_approx(_current_kb_shift, target_shift):
-		_current_kb_shift = lerpf(_current_kb_shift, target_shift, minf(12.0 * delta, 1.0))
-		dialog_box.offset_top = _base_offset_top - _current_kb_shift
-		dialog_box.offset_bottom = _base_offset_bottom - _current_kb_shift
+		var next_shift : float = lerpf(_current_kb_shift, target_shift, minf(12.0 * delta, 1.0))
+		var d : float = next_shift - _current_kb_shift
+		_current_kb_shift = next_shift
+		dialog_box.offset_top -= d
+		dialog_box.offset_bottom -= d
 
 func _on_line_edit_text_submitted(new_text: String) -> void:
 	_submit_score(new_text)

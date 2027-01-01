@@ -1,17 +1,10 @@
 [gd_scene load_steps=7 format=3 uid="uid://cb637r3qafnv3"]
 
 [ext_resource type="Script" uid="uid://d1ghnqr17jtw3" path="res://Scripts/firefly.gd" id="1_firefly"]
+[ext_resource type="Texture2D" path="res://Assets/Collectibles/firefly_orb.png" id="2_orb"]
 
 [sub_resource type="Gradient" id="Gradient_orb"]
 colors = PackedColorArray(1, 0.96, 0.72, 1, 1, 0.82, 0.28, 0)
-
-[sub_resource type="GradientTexture2D" id="GradientTexture2D_orb"]
-gradient = SubResource("Gradient_orb")
-width = 16
-height = 16
-fill = 1
-fill_from = Vector2(0.5, 0.5)
-fill_to = Vector2(0.5, 0)
 
 [sub_resource type="GradientTexture2D" id="GradientTexture2D_glow"]
 gradient = SubResource("Gradient_orb")
@@ -33,7 +26,8 @@ collision_mask = 2
 script = ExtResource("1_firefly")
 
 [node name="Sprite2D" type="Sprite2D" parent="."]
-texture = SubResource("GradientTexture2D_orb")
+texture_filter = 1
+texture = ExtResource("2_orb")
 
 [node name="Glow" type="Sprite2D" parent="."]
 modulate = Color(1, 0.88, 0.45, 0.75)

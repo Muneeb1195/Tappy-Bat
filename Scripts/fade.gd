@@ -40,13 +40,14 @@ func _reload_level() -> void:
 	_is_reloading = true
 	color_rect.visible = true
 	var tween : Tween = _reset_fade_tween()
-	tween.tween_property(color_rect, "color:a", 1.0, 0.25).from_current()
+	tween.tween_property(color_rect, "color:a", 1.0, 0.15).from_current()
 	tween.tween_callback(_finish_reload)
-	tween.tween_property(color_rect, "color:a", 0.0, 0.25).from_current()
+	tween.tween_property(color_rect, "color:a", 0.0, 0.15).from_current()
 	tween.tween_callback(color_rect.hide)
 
 func _finish_reload() -> void:
 	_is_reloading = false
+	get_tree().paused = false
 	get_tree().change_scene_to_file("res://Scenes/Level/level.tscn")
 
 func _pause_game() -> void:

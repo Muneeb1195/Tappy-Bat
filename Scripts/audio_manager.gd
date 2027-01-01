@@ -7,15 +7,19 @@ signal graphics_settings_changed()
 const AUDIO_SETTINGS_PATH : String = "user://audio_settings.cfg"
 const INTER_TRACK_DELAY : float = 10.0
 const PENTATONIC_RATIOS : Array[float] = [0.88, 0.94, 1.0, 1.06, 1.12]
+const MUSIC_TRACK_GAIN_DB : Array[float] = [-2.3, -0.2, 0.2, -0.5, 0.8, -0.9, -0.7]
+const MUSIC_LPF_OPEN_HZ : float = 16000.0
+const MUSIC_LPF_DUCKED_HZ : float = 1400.0
+const MUSIC_BASE_TRIM_DB : float = -3.0
 
-const MUSIC_TRACKS : Array[AudioStream] = [
-	preload("res://Assets/Music/Background Music.mp3"),
-	preload("res://Assets/Music/cave_track_01.mp3"),
-	preload("res://Assets/Music/cave_track_02.mp3"),
-	preload("res://Assets/Music/cave_track_03.mp3"),
-	preload("res://Assets/Music/cave_track_04.mp3"),
-	preload("res://Assets/Music/cave_track_05.mp3"),
-	preload("res://Assets/Music/cave_track_06.mp3"),
+const MUSIC_TRACK_PATHS : Array[String] = [
+	"res://Assets/Music/Background Music.mp3",
+	"res://Assets/Music/cave_track_01.mp3",
+	"res://Assets/Music/cave_track_02.mp3",
+	"res://Assets/Music/cave_track_03.mp3",
+	"res://Assets/Music/cave_track_04.mp3",
+	"res://Assets/Music/cave_track_05.mp3",
+	"res://Assets/Music/cave_track_06.mp3",
 ]
 
 @onready var bg_audio: AudioStreamPlayer = $BGAudio
@@ -36,7 +40,8 @@ var _music_duck_db : float = 0.0
 var _music_fade_db : float = 0.0
 var _track_queue : Array[int] = []
 var _current_track_idx : int = -1
-var _sfx_lpf : AudioEffectLowPassFilter
+var _music_lpf : AudioEffectLowPassFilter
+var _music_track_gain_db : float = 0.0
 var haptics_enabled : bool = true
 var high_res_enabled : bool = false
 var target_fps : int = 60
@@ -46,18 +51,23 @@ var reminders_enabled : bool = true
 func _ready() -> void:
 	load_audio_settings()
 	apply_graphics_settings()
-	var sfx_bus_idx : int = AudioServer.get_bus_index(&"SFX")
-	if sfx_bus_idx != -1 and AudioServer.get_bus_effect_count(sfx_bus_idx) > 0:
-		var eff : AudioEffect = AudioServer.get_bus_effect(sfx_bus_idx, 0)
+	var music_bus_idx : int = AudioServer.get_bus_index(&"Music")
+	if music_bus_idx != -1 and AudioServer.get_bus_effect_count(music_bus_idx) > 0:
+		var eff : AudioEffect = AudioServer.get_bus_effect(music_bus_idx, 0)
 		if eff is AudioEffectLowPassFilter:
-			_sfx_lpf = eff as AudioEffectLowPassFilter
+			_music_lpf = eff as AudioEffectLowPassFilter
+			_music_lpf.cutoff_hz = MUSIC_LPF_OPEN_HZ
 	_start_next_track()
 
 func _notification(what: int) -> void:
 	match what:
 		NOTIFICATION_APPLICATION_PAUSED:
 			AudioServer.set_bus_mute(0, true)
+			if bg_audio != null:
+				bg_audio.stream_paused = true
 		NOTIFICATION_APPLICATION_RESUMED:
+			if bg_audio != null:
+				bg_audio.stream_paused = false
 			AudioServer.set_bus_mute(0, false)
 
 func set_bus_volume_linear(bus_name: StringName, linear: float) -> void:
@@ -77,6 +87,30 @@ func get_bus_volume_linear(bus_name: StringName) -> float:
 		return 0.0
 	return clampf(db_to_linear(AudioServer.get_bus_volume_db(bus_index)), 0.0, 1.0)
 
+func _write_text_atomic(path : String, content : String) -> void:
+	var tmp_path : String = path + ".tmp"
+	var f : FileAccess = FileAccess.open(tmp_path, FileAccess.WRITE)
+	if f == null:
+		var direct : FileAccess = FileAccess.open(path, FileAccess.WRITE)
+		if direct != null:
+			direct.store_string(content)
+			direct.flush()
+			direct.close()
+		return
+	f.store_string(content)
+	f.flush()
+	f.close()
+	var err : Error = DirAccess.rename_absolute(
+		ProjectSettings.globalize_path(tmp_path),
+		ProjectSettings.globalize_path(path)
+	)
+	if err != OK:
+		var fallback : FileAccess = FileAccess.open(path, FileAccess.WRITE)
+		if fallback != null:
+			fallback.store_string(content)
+			fallback.flush()
+			fallback.close()
+
 func save_audio_settings() -> void:
 	var config : ConfigFile = ConfigFile.new()
 	config.set_value("audio", "music", get_bus_volume_linear(&"Music"))
@@ -86,30 +120,35 @@ func save_audio_settings() -> void:
 	config.set_value("graphics", "target_fps", target_fps)
 	config.set_value("graphics", "show_fps", show_fps_counter)
 	config.set_value("notifications", "daily_reminders", reminders_enabled)
-	config.save(AUDIO_SETTINGS_PATH)
+	var tmp_cfg : String = AUDIO_SETTINGS_PATH + ".tmp"
+	if config.save(tmp_cfg) == OK:
+		DirAccess.rename_absolute(
+			ProjectSettings.globalize_path(tmp_cfg),
+			ProjectSettings.globalize_path(AUDIO_SETTINGS_PATH)
+		)
+	else:
+		config.save(AUDIO_SETTINGS_PATH)
 	_sync_android_flags()
 
 func _sync_android_flags() -> void:
-	var rf : FileAccess = FileAccess.open("user://reminders_enabled.txt", FileAccess.WRITE)
-	if rf != null:
-		rf.store_string("1" if reminders_enabled else "0")
-		rf.close()
-	var ff : FileAccess = FileAccess.open("user://target_fps.txt", FileAccess.WRITE)
-	if ff != null:
-		ff.store_string(str(target_fps))
-		ff.close()
+	_write_text_atomic("user://reminders_enabled.txt", "1" if reminders_enabled else "0")
+	_write_text_atomic("user://target_fps.txt", str(target_fps))
 
-func apply_graphics_settings() -> void:
+func _apply_max_fps_for_screen() -> void:
 	var screen_hz : float = DisplayServer.screen_get_refresh_rate()
 	if target_fps <= 0 or (screen_hz > 0.0 and absf(screen_hz - float(target_fps)) <= 2.5):
 		Engine.max_fps = 0
 	else:
 		Engine.max_fps = target_fps
+
+func apply_graphics_settings() -> void:
 	_sync_android_flags()
+	_apply_max_fps_for_screen()
 	var root_win : Window = get_tree().root
 	if root_win != null:
 		root_win.content_scale_mode = Window.CONTENT_SCALE_MODE_CANVAS_ITEMS if high_res_enabled else Window.CONTENT_SCALE_MODE_VIEWPORT
 	graphics_settings_changed.emit()
+	get_tree().create_timer(0.25).timeout.connect(_apply_max_fps_for_screen)
 
 func _to_float(value: Variant, fallback: float) -> float:
 	if value is float:
@@ -155,13 +194,15 @@ func vibrate(duration_ms : int, amplitude : float) -> void:
 		Input.vibrate_handheld(duration_ms, amplitude)
 
 func _apply_music_volume() -> void:
-	bg_audio.volume_db = _music_fade_db + _music_duck_db
+	bg_audio.volume_db = MUSIC_BASE_TRIM_DB + _music_track_gain_db + _music_fade_db + _music_duck_db
 
 func set_music_ducked(ducked: bool) -> void:
 	if _duck_tween != null and _duck_tween.is_valid():
 		_duck_tween.kill()
-	_duck_tween = create_tween().set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
+	_duck_tween = create_tween().set_parallel(true).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
 	_duck_tween.tween_method(_set_duck_db, _music_duck_db, -10.0 if ducked else 0.0, 0.25)
+	if _music_lpf != null:
+		_duck_tween.tween_property(_music_lpf, "cutoff_hz", MUSIC_LPF_DUCKED_HZ if ducked else MUSIC_LPF_OPEN_HZ, 0.25)
 
 func _set_duck_db(db : float) -> void:
 	_music_duck_db = db
@@ -173,7 +214,7 @@ func _set_fade_db(db : float) -> void:
 
 func _refill_track_queue() -> void:
 	_track_queue.clear()
-	for i : int in range(MUSIC_TRACKS.size()):
+	for i : int in range(MUSIC_TRACK_PATHS.size()):
 		_track_queue.append(i)
 	_track_queue.shuffle()
 	if _track_queue.size() > 1 and _track_queue[0] == _current_track_idx:
@@ -183,12 +224,16 @@ func _refill_track_queue() -> void:
 		_track_queue[swap_idx] = tmp
 
 func _start_next_track() -> void:
-	if MUSIC_TRACKS.is_empty():
+	if MUSIC_TRACK_PATHS.is_empty():
 		return
 	if _track_queue.is_empty():
 		_refill_track_queue()
 	_current_track_idx = _track_queue.pop_front()
-	bg_audio.stream = MUSIC_TRACKS[_current_track_idx]
+	var track_res : Resource = load(MUSIC_TRACK_PATHS[_current_track_idx])
+	if not (track_res is AudioStream):
+		return
+	bg_audio.stream = track_res as AudioStream
+	_music_track_gain_db = MUSIC_TRACK_GAIN_DB[_current_track_idx] if _current_track_idx >= 0 and _current_track_idx < MUSIC_TRACK_GAIN_DB.size() else 0.0
 	_music_fade_db = -24.0
 	_apply_music_volume()
 	bg_audio.play()
@@ -205,46 +250,55 @@ func get_current_track_number() -> int:
 	return maxi(_current_track_idx + 1, 1)
 
 func get_total_track_count() -> int:
-	return MUSIC_TRACKS.size()
+	return MUSIC_TRACK_PATHS.size()
 
-func _play_warm(player : AudioStreamPlayer, pitch_min : float, pitch_max : float, cutoff_min : float = 1900.0, cutoff_max : float = 2600.0) -> void:
-	if _sfx_lpf != null:
-		_sfx_lpf.cutoff_hz = randf_range(cutoff_min, cutoff_max)
+func _play_warm(player : AudioStreamPlayer, pitch_min : float, pitch_max : float) -> void:
 	player.pitch_scale = randf_range(pitch_min, pitch_max)
 	player.play()
 
 func play_tap() -> void:
-	_play_warm(tap, 0.84, 0.96, 1700.0, 2300.0)
+	_play_warm(tap, 0.84, 0.96)
 
 func play_fly() -> void:
-	_play_warm(fly, 0.82, 0.98, 1400.0, 2100.0)
+	_play_warm(fly, 0.82, 0.98)
 
 func play_score(points : int = 1) -> void:
 	var step_idx : int = posmod(points - 1, PENTATONIC_RATIOS.size())
 	var base_pitch : float = PENTATONIC_RATIOS[step_idx]
-	_play_warm(score_sfx, base_pitch * 0.97, base_pitch * 1.03, 1800.0, 2500.0)
+	_play_warm(score_sfx, base_pitch * 0.97, base_pitch * 1.03)
 
 func play_milestone() -> void:
-	_play_warm(milestone_sfx, 0.94, 1.02, 1600.0, 2200.0)
+	_play_warm(milestone_sfx, 0.94, 1.02)
 
 func play_pause(pausing : bool) -> void:
 	var p : float = 0.90 if pausing else 1.04
-	_play_warm(pause_sfx, p * 0.98, p * 1.02, 1700.0, 2200.0)
+	_play_warm(pause_sfx, p * 0.98, p * 1.02)
 
 func play_collect() -> void:
-	_play_warm(collect_sfx, 0.92, 1.04, 1900.0, 2600.0)
+	_play_warm(collect_sfx, 0.92, 1.04)
 
 func play_death() -> void:
-	_play_warm(death, 0.88, 0.98, 1200.0, 1700.0)
+	_play_warm(death, 0.88, 0.98)
 
 func play_game_over() -> void:
-	_play_warm(game_over, 0.95, 1.0, 1400.0, 1900.0)
+	_play_warm(game_over, 0.95, 1.0)
 
 func play_record() -> void:
-	_play_warm(score_submit, 0.96, 1.02, 1800.0, 2400.0)
+	_play_warm(score_submit, 0.96, 1.02)
 
 func _on_bg_audio_finished() -> void:
 	timer.start(INTER_TRACK_DELAY)
 
 func _on_timer_timeout() -> void:
 	_start_next_track()
+
+func _exit_tree() -> void:
+	if _duck_tween != null and _duck_tween.is_valid():
+		_duck_tween.kill()
+	if _fade_tween != null and _fade_tween.is_valid():
+		_fade_tween.kill()
+	if timer != null:
+		timer.stop()
+	if bg_audio != null:
+		bg_audio.stop()
+		bg_audio.stream = null

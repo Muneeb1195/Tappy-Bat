@@ -1,23 +1,18 @@
-[gd_scene load_steps=7 format=3]
+[gd_scene load_steps=5 format=3]
 
 [ext_resource type="Script" path="res://Scripts/hub_menu.gd" id="1_hub"]
-[ext_resource type="Texture2D" path="res://Assets/UI/Box_9slice.png" id="2_box9"]
 [ext_resource type="FontFile" uid="uid://dnic8o2f6k5lt" path="res://Assets/Fonts/Kenney Blocks.ttf" id="3_font"]
-[ext_resource type="Texture2D" uid="uid://dtsspwscwogj" path="res://Assets/UI/Rectangle.png" id="4_rectn"]
-[ext_resource type="Texture2D" uid="uid://blitexo0onxhx" path="res://Assets/UI/Rectangle_pressed.png" id="5_rectp"]
-[ext_resource type="Texture2D" uid="uid://bvybv4h83wfrf" path="res://Assets/UI/Rectangle_hover.png" id="6_recth"]
 
-[sub_resource type="AtlasTexture" id="AtlasTexture_pill_normal"]
-atlas = ExtResource("4_rectn")
-region = Rect2(0, 8, 32, 17)
+[sub_resource type="Gradient" id="Gradient_preview_glow"]
+colors = PackedColorArray(1, 1, 1, 1, 1, 1, 1, 0)
 
-[sub_resource type="AtlasTexture" id="AtlasTexture_pill_pressed"]
-atlas = ExtResource("5_rectp")
-region = Rect2(0, 8, 32, 17)
-
-[sub_resource type="AtlasTexture" id="AtlasTexture_pill_hover"]
-atlas = ExtResource("6_recth")
-region = Rect2(0, 8, 32, 17)
+[sub_resource type="GradientTexture2D" id="GradientTexture2D_preview_glow"]
+gradient = SubResource("Gradient_preview_glow")
+width = 96
+height = 96
+fill = 1
+fill_from = Vector2(0.5, 0.5)
+fill_to = Vector2(0.5, 0)
 
 [node name="HubMenu" type="Control"]
 layout_mode = 3
@@ -28,8 +23,8 @@ grow_horizontal = 2
 grow_vertical = 2
 script = ExtResource("1_hub")
 
-[node name="Panel" type="NinePatchRect" parent="."]
-custom_minimum_size = Vector2(480, 620)
+[node name="Panel" type="PanelContainer" parent="."]
+custom_minimum_size = Vector2(480, 640)
 layout_mode = 1
 anchors_preset = 8
 anchor_left = 0.5
@@ -37,34 +32,18 @@ anchor_top = 0.5
 anchor_right = 0.5
 anchor_bottom = 0.5
 offset_left = -240.0
-offset_top = -310.0
+offset_top = -320.0
 offset_right = 240.0
-offset_bottom = 310.0
+offset_bottom = 320.0
 grow_horizontal = 2
 grow_vertical = 2
-texture = ExtResource("2_box9")
-patch_margin_left = 64
-patch_margin_top = 64
-patch_margin_right = 64
-patch_margin_bottom = 64
+theme_type_variation = &"ObsidianPanel"
 
-[node name="MarginContainer" type="MarginContainer" parent="Panel"]
-layout_mode = 1
-anchors_preset = 15
-anchor_right = 1.0
-anchor_bottom = 1.0
-grow_horizontal = 2
-grow_vertical = 2
-theme_override_constants/margin_left = 34
-theme_override_constants/margin_top = 50
-theme_override_constants/margin_right = 34
-theme_override_constants/margin_bottom = 50
-
-[node name="ContentVBox" type="VBoxContainer" parent="Panel/MarginContainer"]
+[node name="ContentVBox" type="VBoxContainer" parent="Panel"]
 layout_mode = 2
 theme_override_constants/separation = 10
 
-[node name="HeaderLabel" type="Label" parent="Panel/MarginContainer/ContentVBox"]
+[node name="HeaderLabel" type="Label" parent="Panel/ContentVBox"]
 unique_name_in_owner = true
 layout_mode = 2
 theme_override_colors/font_color = Color(0.968627, 0.843137, 0.592157, 1)
@@ -73,56 +52,111 @@ theme_override_font_sizes/font_size = 20
 text = "STREAK: 1d | FIREFLIES: 0"
 horizontal_alignment = 1
 
-[node name="TabRow" type="HBoxContainer" parent="Panel/MarginContainer/ContentVBox"]
+[node name="TabRow" type="HBoxContainer" parent="Panel/ContentVBox"]
 layout_mode = 2
 theme_override_constants/separation = 16
 alignment = 1
 
-[node name="MissionsTab" type="TextureButton" parent="Panel/MarginContainer/ContentVBox/TabRow"]
+[node name="MissionsTab" type="Button" parent="Panel/ContentVBox/TabRow"]
 unique_name_in_owner = true
-custom_minimum_size = Vector2(112, 56)
+custom_minimum_size = Vector2(132, 50)
 layout_mode = 2
-texture_normal = SubResource("AtlasTexture_pill_normal")
-texture_pressed = SubResource("AtlasTexture_pill_pressed")
-texture_hover = SubResource("AtlasTexture_pill_hover")
-ignore_texture_size = true
-stretch_mode = 5
-
-[node name="Label" type="Label" parent="Panel/MarginContainer/ContentVBox/TabRow/MissionsTab"]
-layout_mode = 1
-anchors_preset = 15
-anchor_right = 1.0
-anchor_bottom = 1.0
-grow_horizontal = 2
-grow_vertical = 2
-theme_override_font_sizes/font_size = 26
+theme_type_variation = &"PrimaryButton"
+theme_override_font_sizes/font_size = 24
 text = "Daily"
-horizontal_alignment = 1
-vertical_alignment = 1
 
-[node name="SkinsTab" type="TextureButton" parent="Panel/MarginContainer/ContentVBox/TabRow"]
+[node name="SkinsTab" type="Button" parent="Panel/ContentVBox/TabRow"]
 unique_name_in_owner = true
-custom_minimum_size = Vector2(112, 56)
+custom_minimum_size = Vector2(132, 50)
 layout_mode = 2
-texture_normal = SubResource("AtlasTexture_pill_normal")
-texture_pressed = SubResource("AtlasTexture_pill_pressed")
-texture_hover = SubResource("AtlasTexture_pill_hover")
-ignore_texture_size = true
-stretch_mode = 5
+theme_override_font_sizes/font_size = 24
+text = "Skins"
 
-[node name="Label" type="Label" parent="Panel/MarginContainer/ContentVBox/TabRow/SkinsTab"]
+[node name="SkinsPreviewCard" type="PanelContainer" parent="Panel/ContentVBox"]
+unique_name_in_owner = true
+visible = false
+layout_mode = 2
+theme_type_variation = &"WellPanel"
+
+[node name="PreviewHBox" type="HBoxContainer" parent="Panel/ContentVBox/SkinsPreviewCard"]
+layout_mode = 2
+theme_override_constants/separation = 14
+
+[node name="PreviewStage" type="Control" parent="Panel/ContentVBox/SkinsPreviewCard/PreviewHBox"]
+clip_contents = true
+custom_minimum_size = Vector2(96, 92)
+layout_mode = 2
+size_flags_vertical = 4
+
+[node name="PreviewGlow" type="TextureRect" parent="Panel/ContentVBox/SkinsPreviewCard/PreviewHBox/PreviewStage"]
+unique_name_in_owner = true
 layout_mode = 1
 anchors_preset = 15
 anchor_right = 1.0
 anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
-theme_override_font_sizes/font_size = 26
-text = "Skins"
-horizontal_alignment = 1
-vertical_alignment = 1
+texture = SubResource("GradientTexture2D_preview_glow")
+expand_mode = 1
+stretch_mode = 5
 
-[node name="MissionsScroll" type="ScrollContainer" parent="Panel/MarginContainer/ContentVBox"]
+[node name="PreviewBat" type="TextureRect" parent="Panel/ContentVBox/SkinsPreviewCard/PreviewHBox/PreviewStage"]
+unique_name_in_owner = true
+texture_filter = 1
+layout_mode = 1
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -44.0
+offset_top = -44.0
+offset_right = 44.0
+offset_bottom = 44.0
+grow_horizontal = 2
+grow_vertical = 2
+expand_mode = 1
+stretch_mode = 5
+
+[node name="PreviewInfo" type="VBoxContainer" parent="Panel/ContentVBox/SkinsPreviewCard/PreviewHBox"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_constants/separation = 4
+alignment = 1
+
+[node name="PreviewNameLabel" type="Label" parent="Panel/ContentVBox/SkinsPreviewCard/PreviewHBox/PreviewInfo"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_colors/font_color = Color(0.968627, 0.843137, 0.592157, 1)
+theme_override_font_sizes/font_size = 28
+text = "Cave Classic"
+clip_text = true
+text_overrun_behavior = 3
+
+[node name="PreviewStatusLabel" type="Label" parent="Panel/ContentVBox/SkinsPreviewCard/PreviewHBox/PreviewInfo"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_font_sizes/font_size = 20
+text = "Equipped"
+clip_text = true
+text_overrun_behavior = 3
+
+[node name="PreviewActionBtn" type="Button" parent="Panel/ContentVBox/SkinsPreviewCard/PreviewHBox/PreviewInfo"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(156, 44)
+layout_mode = 2
+size_flags_horizontal = 0
+theme_override_font_sizes/font_size = 24
+text = "Equipped"
+
+[node name="Well" type="PanelContainer" parent="Panel/ContentVBox"]
+custom_minimum_size = Vector2(0, 290)
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_vertical = 3
+theme_type_variation = &"WellPanel"
+
+[node name="MissionsScroll" type="ScrollContainer" parent="Panel/ContentVBox/Well"]
 unique_name_in_owner = true
 layout_mode = 2
 size_flags_horizontal = 3
@@ -130,13 +164,13 @@ size_flags_vertical = 3
 clip_contents = true
 horizontal_scroll_mode = 0
 
-[node name="MissionsPanel" type="VBoxContainer" parent="Panel/MarginContainer/ContentVBox/MissionsScroll"]
+[node name="MissionsPanel" type="VBoxContainer" parent="Panel/ContentVBox/Well/MissionsScroll"]
 unique_name_in_owner = true
 layout_mode = 2
 size_flags_horizontal = 3
 theme_override_constants/separation = 10
 
-[node name="SkinsScroll" type="ScrollContainer" parent="Panel/MarginContainer/ContentVBox"]
+[node name="SkinsScroll" type="ScrollContainer" parent="Panel/ContentVBox/Well"]
 unique_name_in_owner = true
 visible = false
 layout_mode = 2
@@ -145,34 +179,19 @@ size_flags_vertical = 3
 clip_contents = true
 horizontal_scroll_mode = 0
 
-[node name="SkinsPanel" type="VBoxContainer" parent="Panel/MarginContainer/ContentVBox/SkinsScroll"]
+[node name="SkinsPanel" type="VBoxContainer" parent="Panel/ContentVBox/Well/SkinsScroll"]
 unique_name_in_owner = true
 layout_mode = 2
 size_flags_horizontal = 3
 theme_override_constants/separation = 8
 
-[node name="FooterRow" type="HBoxContainer" parent="Panel/MarginContainer/ContentVBox"]
+[node name="FooterRow" type="HBoxContainer" parent="Panel/ContentVBox"]
 layout_mode = 2
 alignment = 1
 
-[node name="BackButton" type="TextureButton" parent="Panel/MarginContainer/ContentVBox/FooterRow"]
+[node name="BackButton" type="Button" parent="Panel/ContentVBox/FooterRow"]
 unique_name_in_owner = true
-custom_minimum_size = Vector2(120, 56)
+custom_minimum_size = Vector2(140, 52)
 layout_mode = 2
-texture_normal = SubResource("AtlasTexture_pill_normal")
-texture_pressed = SubResource("AtlasTexture_pill_pressed")
-texture_hover = SubResource("AtlasTexture_pill_hover")
-ignore_texture_size = true
-stretch_mode = 5
-
-[node name="Label" type="Label" parent="Panel/MarginContainer/ContentVBox/FooterRow/BackButton"]
-layout_mode = 1
-anchors_preset = 15
-anchor_right = 1.0
-anchor_bottom = 1.0
-grow_horizontal = 2
-grow_vertical = 2
-theme_override_font_sizes/font_size = 26
+theme_override_font_sizes/font_size = 24
 text = "Back"
-horizontal_alignment = 1
-vertical_alignment = 1

@@ -2,13 +2,12 @@ extends Control
 
 class_name MainMenu
 
-@onready var play: TextureButton = $VBoxContainer/Play
+@onready var play: Button = $VBoxContainer/Play
 @onready var title_label: Label = $Label
-@onready var hub: TextureButton = $VBoxContainer/GridContainer/Hub
-@onready var hub_label: Label = $VBoxContainer/GridContainer/Hub/Label
-@onready var high_scores: TextureButton = $VBoxContainer/GridContainer/HighScores
-@onready var settings: TextureButton = $VBoxContainer/GridContainer/Settings
-@onready var exit: TextureButton = $VBoxContainer/GridContainer/Exit
+@onready var hub: Button = $VBoxContainer/GridContainer/Hub
+@onready var high_scores: Button = $VBoxContainer/GridContainer/HighScores
+@onready var settings: Button = $VBoxContainer/GridContainer/Settings
+@onready var exit: Button = $VBoxContainer/GridContainer/Exit
 @onready var status_label: Label = $StatusLabel
 
 func _ready() -> void:
@@ -22,11 +21,11 @@ func refresh_status() -> void:
 		status_label.text = "Streak: %dd  |  Fireflies: %d" % [GameManager.streak_days, GameManager.fireflies]
 
 	if GameManager.can_afford_any_locked_skin():
-		hub_label.text = "Daily & Skins *"
-		hub_label.add_theme_color_override(&"font_color", Color(1.0, 0.94, 0.58, 1.0))
+		hub.text = "Daily & Skins *"
+		hub.add_theme_color_override(&"font_color", Color(1.0, 0.94, 0.58, 1.0))
 	else:
-		hub_label.text = "Daily & Skins"
-		hub_label.remove_theme_color_override(&"font_color")
+		hub.text = "Daily & Skins"
+		hub.remove_theme_color_override(&"font_color")
 
 func apply_safe_top(top_px : int) -> void:
 	if is_instance_valid(title_label):

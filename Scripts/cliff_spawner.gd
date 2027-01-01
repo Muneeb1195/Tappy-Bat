@@ -16,12 +16,15 @@ const SHIELD_SCENE : PackedScene = preload("res://Scenes/Collectibles/shield_orb
 
 var _current_up_tex : Texture2D
 var _current_down_tex : Texture2D
+var _has_last_spawn_y : bool = false
+var _last_spawn_y : float = -40.0
 
 func _ready() -> void:
 	spawn_timer.one_shot = true
 	spawn_timer.timeout.connect(spawn_cliffs)
 
 func start_spawning_cliffs() -> void:
+	_has_last_spawn_y = false
 	spawn_timer.start(1.1)
 
 func stop_spawning_cliffs() -> void:
@@ -79,7 +82,15 @@ func spawn_cliffs() -> void:
 
 	var min_y : float = -145.0 + amp if amp > 0.0 else -160.0
 	var max_y : float = 40.0 - amp if amp > 0.0 else 50.0
-	var spawn_y : float = randf_range(min_y, max_y)
+	var spawn_y : float
+	if not _has_last_spawn_y:
+		spawn_y = randf_range(maxf(min_y, -90.0), minf(max_y, 10.0))
+	else:
+		var clamped_min : float = maxf(min_y, _last_spawn_y - 110.0)
+		var clamped_max : float = minf(max_y, _last_spawn_y + 110.0)
+		spawn_y = randf_range(clamped_min, clamped_max)
+	_last_spawn_y = spawn_y
+	_has_last_spawn_y = true
 	cliffs.position.x = spawn_x
 	cliffs.position.y = spawn_y
 
@@ -89,17 +100,18 @@ func spawn_cliffs() -> void:
 	if _current_up_tex != null or _current_down_tex != null:
 		cliffs.set_rock_textures(_current_up_tex, _current_down_tex)
 
+	var gap_center_y : float = cliffs.get_gap_center_y()
 	if level.points >= 20 and not level.player_has_shield() and randf() < 0.015:
 		var shield : ShieldOrb = SHIELD_SCENE.instantiate()
-		var sy_range : float = 10.0 if amp > 0.0 else 16.0
-		shield.position = Vector2(spawn_x + randf_range(-4.0, 12.0), spawn_y + randf_range(-sy_range, sy_range))
+		var sy_range : float = 5.0 if amp > 0.0 else 10.0
+		shield.position = Vector2(spawn_x + randf_range(-4.0, 12.0), gap_center_y + randf_range(-sy_range, sy_range))
 		shield.configure(current_speed)
 		shield.collected.connect(level._on_shield_collected)
 		add_child(shield)
 	elif randf() < 0.08:
 		var firefly : Firefly = FIREFLY_SCENE.instantiate()
-		var fy_range : float = 10.0 if amp > 0.0 else 18.0
-		firefly.position = Vector2(spawn_x + randf_range(-4.0, 14.0), spawn_y + randf_range(-fy_range, fy_range))
+		var fy_range : float = 5.0 if amp > 0.0 else 12.0
+		firefly.position = Vector2(spawn_x + randf_range(-4.0, 14.0), gap_center_y + randf_range(-fy_range, fy_range))
 		firefly.configure(current_speed)
 		firefly.collected.connect(level._on_firefly_collected)
 		add_child(firefly)

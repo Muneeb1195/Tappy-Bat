@@ -1,23 +1,7 @@
-[gd_scene load_steps=7 format=3]
+[gd_scene load_steps=3 format=3]
 
 [ext_resource type="Script" path="res://Scripts/settings_menu.gd" id="1_settings"]
-[ext_resource type="Texture2D" path="res://Assets/UI/Box_9slice.png" id="2_box9"]
 [ext_resource type="FontFile" uid="uid://dnic8o2f6k5lt" path="res://Assets/Fonts/Kenney Blocks.ttf" id="3_font"]
-[ext_resource type="Texture2D" uid="uid://dtsspwscwogj" path="res://Assets/UI/Rectangle.png" id="4_rectn"]
-[ext_resource type="Texture2D" uid="uid://blitexo0onxhx" path="res://Assets/UI/Rectangle_pressed.png" id="5_rectp"]
-[ext_resource type="Texture2D" uid="uid://bvybv4h83wfrf" path="res://Assets/UI/Rectangle_hover.png" id="6_recth"]
-
-[sub_resource type="AtlasTexture" id="AtlasTexture_pill_n"]
-atlas = ExtResource("4_rectn")
-region = Rect2(0, 8, 32, 17)
-
-[sub_resource type="AtlasTexture" id="AtlasTexture_pill_p"]
-atlas = ExtResource("5_rectp")
-region = Rect2(0, 8, 32, 17)
-
-[sub_resource type="AtlasTexture" id="AtlasTexture_pill_h"]
-atlas = ExtResource("6_recth")
-region = Rect2(0, 8, 32, 17)
 
 [node name="SettingsMenu" type="Control"]
 layout_mode = 3
@@ -28,7 +12,7 @@ grow_horizontal = 2
 grow_vertical = 2
 script = ExtResource("1_settings")
 
-[node name="Panel" type="NinePatchRect" parent="."]
+[node name="Panel" type="PanelContainer" parent="."]
 custom_minimum_size = Vector2(480, 620)
 layout_mode = 1
 anchors_preset = 8
@@ -42,29 +26,13 @@ offset_right = 240.0
 offset_bottom = 310.0
 grow_horizontal = 2
 grow_vertical = 2
-texture = ExtResource("2_box9")
-patch_margin_left = 64
-patch_margin_top = 64
-patch_margin_right = 64
-patch_margin_bottom = 64
+theme_type_variation = &"ObsidianPanel"
 
-[node name="MarginContainer" type="MarginContainer" parent="Panel"]
-layout_mode = 1
-anchors_preset = 15
-anchor_right = 1.0
-anchor_bottom = 1.0
-grow_horizontal = 2
-grow_vertical = 2
-theme_override_constants/margin_left = 34
-theme_override_constants/margin_top = 48
-theme_override_constants/margin_right = 34
-theme_override_constants/margin_bottom = 48
-
-[node name="ContentVBox" type="VBoxContainer" parent="Panel/MarginContainer"]
+[node name="ContentVBox" type="VBoxContainer" parent="Panel"]
 layout_mode = 2
 theme_override_constants/separation = 10
 
-[node name="TitleLabel" type="Label" parent="Panel/MarginContainer/ContentVBox"]
+[node name="TitleLabel" type="Label" parent="Panel/ContentVBox"]
 layout_mode = 2
 theme_override_colors/font_color = Color(0.968627, 0.843137, 0.592157, 1)
 theme_override_fonts/font = ExtResource("3_font")
@@ -72,26 +40,26 @@ theme_override_font_sizes/font_size = 32
 text = "SETTINGS"
 horizontal_alignment = 1
 
-[node name="AudioHeader" type="Label" parent="Panel/MarginContainer/ContentVBox"]
+[node name="AudioHeader" type="Label" parent="Panel/ContentVBox"]
 layout_mode = 2
 theme_override_colors/font_color = Color(0.968627, 0.843137, 0.592157, 0.9)
 theme_override_font_sizes/font_size = 24
 text = "AUDIO"
 horizontal_alignment = 1
 
-[node name="MusicRow" type="HBoxContainer" parent="Panel/MarginContainer/ContentVBox"]
+[node name="MusicRow" type="HBoxContainer" parent="Panel/ContentVBox"]
 layout_mode = 2
 theme_override_constants/separation = 10
 
-[node name="Label" type="Label" parent="Panel/MarginContainer/ContentVBox/MusicRow"]
+[node name="Label" type="Label" parent="Panel/ContentVBox/MusicRow"]
 custom_minimum_size = Vector2(72, 0)
 layout_mode = 2
 theme_override_font_sizes/font_size = 28
 text = "Music"
 
-[node name="MusicSlider" type="HSlider" parent="Panel/MarginContainer/ContentVBox/MusicRow"]
+[node name="MusicSlider" type="HSlider" parent="Panel/ContentVBox/MusicRow"]
 unique_name_in_owner = true
-custom_minimum_size = Vector2(180, 28)
+custom_minimum_size = Vector2(180, 40)
 layout_mode = 2
 size_flags_horizontal = 3
 size_flags_vertical = 4
@@ -99,7 +67,7 @@ max_value = 1.0
 step = 0.05
 value = 1.0
 
-[node name="MusicPercent" type="Label" parent="Panel/MarginContainer/ContentVBox/MusicRow"]
+[node name="MusicPercent" type="Label" parent="Panel/ContentVBox/MusicRow"]
 unique_name_in_owner = true
 custom_minimum_size = Vector2(54, 0)
 layout_mode = 2
@@ -108,19 +76,19 @@ theme_override_font_sizes/font_size = 26
 text = "100%"
 horizontal_alignment = 2
 
-[node name="SfxRow" type="HBoxContainer" parent="Panel/MarginContainer/ContentVBox"]
+[node name="SfxRow" type="HBoxContainer" parent="Panel/ContentVBox"]
 layout_mode = 2
 theme_override_constants/separation = 10
 
-[node name="Label" type="Label" parent="Panel/MarginContainer/ContentVBox/SfxRow"]
+[node name="Label" type="Label" parent="Panel/ContentVBox/SfxRow"]
 custom_minimum_size = Vector2(72, 0)
 layout_mode = 2
 theme_override_font_sizes/font_size = 28
 text = "SFX"
 
-[node name="SfxSlider" type="HSlider" parent="Panel/MarginContainer/ContentVBox/SfxRow"]
+[node name="SfxSlider" type="HSlider" parent="Panel/ContentVBox/SfxRow"]
 unique_name_in_owner = true
-custom_minimum_size = Vector2(180, 28)
+custom_minimum_size = Vector2(180, 40)
 layout_mode = 2
 size_flags_horizontal = 3
 size_flags_vertical = 4
@@ -128,7 +96,7 @@ max_value = 1.0
 step = 0.05
 value = 1.0
 
-[node name="SfxPercent" type="Label" parent="Panel/MarginContainer/ContentVBox/SfxRow"]
+[node name="SfxPercent" type="Label" parent="Panel/ContentVBox/SfxRow"]
 unique_name_in_owner = true
 custom_minimum_size = Vector2(54, 0)
 layout_mode = 2
@@ -137,7 +105,7 @@ theme_override_font_sizes/font_size = 26
 text = "100%"
 horizontal_alignment = 2
 
-[node name="TrackLabel" type="Label" parent="Panel/MarginContainer/ContentVBox"]
+[node name="TrackLabel" type="Label" parent="Panel/ContentVBox"]
 unique_name_in_owner = true
 layout_mode = 2
 theme_override_colors/font_color = Color(0.968627, 0.843137, 0.592157, 0.9)
@@ -145,106 +113,75 @@ theme_override_font_sizes/font_size = 24
 text = "Track 1 / 7"
 horizontal_alignment = 1
 
-[node name="ButtonsRow" type="HBoxContainer" parent="Panel/MarginContainer/ContentVBox"]
+[node name="ButtonsRow" type="HBoxContainer" parent="Panel/ContentVBox"]
 layout_mode = 2
-theme_override_constants/separation = 16
+theme_override_constants/separation = 12
 alignment = 1
 
-[node name="NextTrackButton" type="TextureButton" parent="Panel/MarginContainer/ContentVBox/ButtonsRow"]
+[node name="NextTrackButton" type="Button" parent="Panel/ContentVBox/ButtonsRow"]
 unique_name_in_owner = true
-custom_minimum_size = Vector2(128, 56)
+custom_minimum_size = Vector2(156, 48)
 layout_mode = 2
-texture_normal = SubResource("AtlasTexture_pill_n")
-texture_pressed = SubResource("AtlasTexture_pill_p")
-texture_hover = SubResource("AtlasTexture_pill_h")
-ignore_texture_size = true
-stretch_mode = 5
-
-[node name="Label" type="Label" parent="Panel/MarginContainer/ContentVBox/ButtonsRow/NextTrackButton"]
-layout_mode = 1
-anchors_preset = 15
-anchor_right = 1.0
-anchor_bottom = 1.0
-grow_horizontal = 2
-grow_vertical = 2
 theme_override_font_sizes/font_size = 24
 text = "Next Song"
-horizontal_alignment = 1
-vertical_alignment = 1
 
-[node name="HapticsButton" type="TextureButton" parent="Panel/MarginContainer/ContentVBox/ButtonsRow"]
+[node name="HapticsButton" type="Button" parent="Panel/ContentVBox/ButtonsRow"]
 unique_name_in_owner = true
-custom_minimum_size = Vector2(128, 56)
+custom_minimum_size = Vector2(156, 48)
 layout_mode = 2
-texture_normal = SubResource("AtlasTexture_pill_n")
-texture_pressed = SubResource("AtlasTexture_pill_p")
-texture_hover = SubResource("AtlasTexture_pill_h")
-ignore_texture_size = true
-stretch_mode = 5
-
-[node name="HapticsLabel" type="Label" parent="Panel/MarginContainer/ContentVBox/ButtonsRow/HapticsButton"]
-unique_name_in_owner = true
-layout_mode = 1
-anchors_preset = 15
-anchor_right = 1.0
-anchor_bottom = 1.0
-grow_horizontal = 2
-grow_vertical = 2
 theme_override_font_sizes/font_size = 24
 text = "Vibe: ON"
-horizontal_alignment = 1
-vertical_alignment = 1
 
-[node name="GraphicsHeader" type="Label" parent="Panel/MarginContainer/ContentVBox"]
+[node name="GraphicsHeader" type="Label" parent="Panel/ContentVBox"]
 layout_mode = 2
 theme_override_colors/font_color = Color(0.968627, 0.843137, 0.592157, 0.9)
 theme_override_font_sizes/font_size = 24
 text = "GRAPHICS"
 horizontal_alignment = 1
 
-[node name="GraphicsRow1" type="HBoxContainer" parent="Panel/MarginContainer/ContentVBox"]
+[node name="GraphicsRow1" type="HBoxContainer" parent="Panel/ContentVBox"]
 layout_mode = 2
 theme_override_constants/separation = 12
 alignment = 1
 
-[node name="ResButton" type="Button" parent="Panel/MarginContainer/ContentVBox/GraphicsRow1"]
+[node name="ResButton" type="Button" parent="Panel/ContentVBox/GraphicsRow1"]
 unique_name_in_owner = true
-custom_minimum_size = Vector2(158, 42)
+custom_minimum_size = Vector2(156, 46)
 layout_mode = 2
 theme_override_font_sizes/font_size = 24
 text = "Res: Perf"
 
-[node name="FpsButton" type="Button" parent="Panel/MarginContainer/ContentVBox/GraphicsRow1"]
+[node name="FpsButton" type="Button" parent="Panel/ContentVBox/GraphicsRow1"]
 unique_name_in_owner = true
-custom_minimum_size = Vector2(158, 42)
+custom_minimum_size = Vector2(156, 46)
 layout_mode = 2
 theme_override_font_sizes/font_size = 24
 text = "FPS: Max"
 
-[node name="GraphicsRow2" type="HBoxContainer" parent="Panel/MarginContainer/ContentVBox"]
+[node name="GraphicsRow2" type="HBoxContainer" parent="Panel/ContentVBox"]
 layout_mode = 2
 theme_override_constants/separation = 12
 alignment = 1
 
-[node name="FpsHudButton" type="Button" parent="Panel/MarginContainer/ContentVBox/GraphicsRow2"]
+[node name="FpsHudButton" type="Button" parent="Panel/ContentVBox/GraphicsRow2"]
 unique_name_in_owner = true
-custom_minimum_size = Vector2(158, 42)
+custom_minimum_size = Vector2(156, 46)
 layout_mode = 2
 theme_override_font_sizes/font_size = 22
 text = "FPS HUD: OFF"
 
-[node name="RemindersButton" type="Button" parent="Panel/MarginContainer/ContentVBox/GraphicsRow2"]
+[node name="RemindersButton" type="Button" parent="Panel/ContentVBox/GraphicsRow2"]
 unique_name_in_owner = true
-custom_minimum_size = Vector2(158, 42)
+custom_minimum_size = Vector2(156, 46)
 layout_mode = 2
 theme_override_font_sizes/font_size = 22
 text = "Alerts: ON"
 
-[node name="Spacer" type="Control" parent="Panel/MarginContainer/ContentVBox"]
+[node name="Spacer" type="Control" parent="Panel/ContentVBox"]
 layout_mode = 2
 size_flags_vertical = 3
 
-[node name="VersionLabel" type="Label" parent="Panel/MarginContainer/ContentVBox"]
+[node name="VersionLabel" type="Label" parent="Panel/ContentVBox"]
 unique_name_in_owner = true
 layout_mode = 2
 theme_override_colors/font_color = Color(0.968627, 0.843137, 0.592157, 0.65)
@@ -252,28 +189,13 @@ theme_override_font_sizes/font_size = 22
 text = "v1.4.6"
 horizontal_alignment = 1
 
-[node name="FooterRow" type="HBoxContainer" parent="Panel/MarginContainer/ContentVBox"]
+[node name="FooterRow" type="HBoxContainer" parent="Panel/ContentVBox"]
 layout_mode = 2
 alignment = 1
 
-[node name="BackButton" type="TextureButton" parent="Panel/MarginContainer/ContentVBox/FooterRow"]
+[node name="BackButton" type="Button" parent="Panel/ContentVBox/FooterRow"]
 unique_name_in_owner = true
-custom_minimum_size = Vector2(120, 56)
+custom_minimum_size = Vector2(140, 52)
 layout_mode = 2
-texture_normal = SubResource("AtlasTexture_pill_n")
-texture_pressed = SubResource("AtlasTexture_pill_p")
-texture_hover = SubResource("AtlasTexture_pill_h")
-ignore_texture_size = true
-stretch_mode = 5
-
-[node name="Label" type="Label" parent="Panel/MarginContainer/ContentVBox/FooterRow/BackButton"]
-layout_mode = 1
-anchors_preset = 15
-anchor_right = 1.0
-anchor_bottom = 1.0
-grow_horizontal = 2
-grow_vertical = 2
-theme_override_font_sizes/font_size = 26
+theme_override_font_sizes/font_size = 24
 text = "Back"
-horizontal_alignment = 1
-vertical_alignment = 1

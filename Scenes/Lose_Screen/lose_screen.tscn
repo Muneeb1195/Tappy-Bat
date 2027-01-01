@@ -3,36 +3,33 @@
 [ext_resource type="PackedScene" uid="uid://ddoae0mori3pk" path="res://Scenes/Options_Menu/options_menu.tscn" id="1_posc7"]
 [ext_resource type="Script" uid="uid://hymhau0hxjd5" path="res://Scripts/lose_screen.gd" id="2_kbudn"]
 [ext_resource type="FontFile" uid="uid://dnic8o2f6k5lt" path="res://Assets/Fonts/Kenney Blocks.ttf" id="4_g2p7v"]
-[ext_resource type="Texture2D" uid="uid://dtsspwscwogj" path="res://Assets/UI/Rectangle.png" id="5_rectn"]
-[ext_resource type="Texture2D" uid="uid://blitexo0onxhx" path="res://Assets/UI/Rectangle_pressed.png" id="6_rectp"]
-[ext_resource type="Texture2D" uid="uid://bvybv4h83wfrf" path="res://Assets/UI/Rectangle_hover.png" id="7_recth"]
+[ext_resource type="Texture2D" path="res://Assets/UI/panel_well.png" id="5_well"]
 
 [sub_resource type="LabelSettings" id="LabelSettings_gameover"]
 font = ExtResource("4_g2p7v")
 font_size = 40
-font_color = Color(0.862745, 0.313726, 0.435294, 1)
+font_color = Color(0.92, 0.36, 0.42, 1)
 outline_size = 6
-outline_color = Color(0.12, 0.08, 0.14, 1)
+outline_color = Color(0.06, 0.035, 0.095, 1)
 shadow_size = 3
 shadow_color = Color(0, 0, 0, 0.65)
 shadow_offset = Vector2(2, 3)
 
-[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_ap5sw"]
-content_margin_left = 10.0
-content_margin_top = 4.0
-content_margin_right = 10.0
-content_margin_bottom = 4.0
-bg_color = Color(0.16, 0.09, 0.18, 0.72)
-border_width_left = 2
-border_width_top = 2
-border_width_right = 2
-border_width_bottom = 2
-border_color = Color(0.968627, 0.843137, 0.592157, 0.7)
+[sub_resource type="StyleBoxTexture" id="StyleBoxTexture_score_well"]
+texture = ExtResource("5_well")
+texture_margin_left = 15.0
+texture_margin_top = 15.0
+texture_margin_right = 15.0
+texture_margin_bottom = 15.0
+content_margin_left = 14.0
+content_margin_top = 6.0
+content_margin_right = 14.0
+content_margin_bottom = 6.0
 
 [sub_resource type="LabelSettings" id="LabelSettings_rank"]
 font_size = 28
 outline_size = 5
-outline_color = Color(0.12, 0.08, 0.14, 1)
+outline_color = Color(0.06, 0.035, 0.095, 1)
 shadow_size = 2
 shadow_color = Color(0, 0, 0, 0.65)
 shadow_offset = Vector2(2, 2)
@@ -41,56 +38,41 @@ shadow_offset = Vector2(2, 2)
 font_size = 26
 font_color = Color(0.968627, 0.843137, 0.592157, 1)
 outline_size = 4
-outline_color = Color(0.12, 0.08, 0.14, 1)
+outline_color = Color(0.06, 0.035, 0.095, 1)
 shadow_size = 2
 shadow_color = Color(0, 0, 0, 0.65)
 shadow_offset = Vector2(1, 2)
 
-[sub_resource type="AtlasTexture" id="AtlasTexture_save_normal"]
-atlas = ExtResource("5_rectn")
-region = Rect2(0, 8, 32, 17)
-
-[sub_resource type="AtlasTexture" id="AtlasTexture_save_pressed"]
-atlas = ExtResource("6_rectp")
-region = Rect2(0, 8, 32, 17)
-
-[sub_resource type="AtlasTexture" id="AtlasTexture_save_hover"]
-atlas = ExtResource("7_recth")
-region = Rect2(0, 8, 32, 17)
-
 [node name="LoseScreen" unique_id=1996777686 instance=ExtResource("1_posc7")]
 script = ExtResource("2_kbudn")
 
-[node name="VBoxContainer" type="VBoxContainer" parent="TextureRect/MarginContainer" index="0" unique_id=1275923200]
-layout_mode = 2
-size_flags_vertical = 0
-theme_override_constants/separation = 8
-
-[node name="GameOver" type="Label" parent="TextureRect/MarginContainer/VBoxContainer" index="0" unique_id=206953074]
+[node name="GameOver" type="Label" parent="TextureRect/RootVBox/ContentSlot" parent_id_path=PackedInt32Array(1275923201) index="0" unique_id=206953074]
 layout_mode = 2
 text = "GAME OVER"
 label_settings = SubResource("LabelSettings_gameover")
 horizontal_alignment = 1
 vertical_alignment = 1
 
-[node name="CurrentScore" type="Label" parent="TextureRect/MarginContainer/VBoxContainer" index="1" unique_id=1906176767]
+[node name="CurrentScore" type="Label" parent="TextureRect/RootVBox/ContentSlot" parent_id_path=PackedInt32Array(1275923201) index="1" unique_id=1906176767]
 unique_name_in_owner = true
 layout_mode = 2
 size_flags_horizontal = 4
 theme_override_font_sizes/font_size = 28
-theme_override_styles/normal = SubResource("StyleBoxFlat_ap5sw")
+theme_override_styles/normal = SubResource("StyleBoxTexture_score_well")
 text = "Score: 00  Best: 00"
 vertical_alignment = 1
 
-[node name="RunRewardsLabel" type="Label" parent="TextureRect/MarginContainer/VBoxContainer" index="2" unique_id=1882741122]
+[node name="RunRewardsLabel" type="Label" parent="TextureRect/RootVBox/ContentSlot" parent_id_path=PackedInt32Array(1275923201) index="2" unique_id=1882741122]
 unique_name_in_owner = true
+custom_minimum_size = Vector2(360, 0)
 layout_mode = 2
 label_settings = SubResource("LabelSettings_rewards")
 text = "Fireflies: +0  |  Missions: 0/3"
 horizontal_alignment = 1
 vertical_alignment = 1
+autowrap_mode = 3
 
-[node name="RankLabel" type="Label" parent="TextureRect/MarginContainer/VBoxContainer" index="3" unique_id=1370015610]
+[node name="RankLabel" type="Label" parent="TextureRect/RootVBox/ContentSlot" parent_id_path=PackedInt32Array(1275923201) index="3" unique_id=1370015610]
 unique_name_in_owner = true
 visible = false
 layout_mode = 2
@@ -100,14 +82,14 @@ label_settings = SubResource("LabelSettings_rank")
 horizontal_alignment = 1
 vertical_alignment = 1
 
-[node name="NameRow" type="VBoxContainer" parent="TextureRect/MarginContainer/VBoxContainer" index="4" unique_id=1480203998]
+[node name="NameRow" type="VBoxContainer" parent="TextureRect/RootVBox/ContentSlot" parent_id_path=PackedInt32Array(1275923201) index="4" unique_id=1480203998]
 layout_mode = 2
 size_flags_horizontal = 4
 theme_override_constants/separation = 8
 
-[node name="PlayerName" type="LineEdit" parent="TextureRect/MarginContainer/VBoxContainer/NameRow" index="0" unique_id=345038268]
+[node name="PlayerName" type="LineEdit" parent="TextureRect/RootVBox/ContentSlot/NameRow" index="0" unique_id=345038268]
 unique_name_in_owner = true
-custom_minimum_size = Vector2(220, 0)
+custom_minimum_size = Vector2(228, 0)
 layout_mode = 2
 size_flags_horizontal = 4
 size_flags_vertical = 4
@@ -118,36 +100,22 @@ max_length = 12
 clear_button_enabled = true
 caret_blink = true
 
-[node name="SubmitButton" type="TextureButton" parent="TextureRect/MarginContainer/VBoxContainer/NameRow" index="1" unique_id=1935464441]
+[node name="SubmitButton" type="Button" parent="TextureRect/RootVBox/ContentSlot/NameRow" index="1" unique_id=1935464441]
 unique_name_in_owner = true
-custom_minimum_size = Vector2(104, 55)
+custom_minimum_size = Vector2(130, 50)
 layout_mode = 2
 size_flags_horizontal = 4
 size_flags_vertical = 4
-texture_normal = SubResource("AtlasTexture_save_normal")
-texture_pressed = SubResource("AtlasTexture_save_pressed")
-texture_hover = SubResource("AtlasTexture_save_hover")
-ignore_texture_size = true
-stretch_mode = 5
-
-[node name="Label" type="Label" parent="TextureRect/MarginContainer/VBoxContainer/NameRow/SubmitButton" index="0" unique_id=1999941111]
-layout_mode = 1
-anchors_preset = 15
-anchor_right = 1.0
-anchor_bottom = 1.0
-grow_horizontal = 2
-grow_vertical = 2
+theme_type_variation = &"PrimaryButton"
 theme_override_font_sizes/font_size = 26
 text = "Save"
-horizontal_alignment = 1
-vertical_alignment = 1
 
-[node name="MainMenu" parent="TextureRect/MarginContainer/HBoxContainer" index="1"]
+[node name="MainMenu" parent="TextureRect/RootVBox/HBoxContainer" index="1"]
 visible = true
 disabled = false
 
-[node name="Label" parent="TextureRect/MarginContainer/HBoxContainer/Restart" index="0"]
+[node name="Restart" parent="TextureRect/RootVBox/HBoxContainer" index="2"]
 text = "Again"
 
-[connection signal="text_submitted" from="TextureRect/MarginContainer/VBoxContainer/NameRow/PlayerName" to="." method="_on_line_edit_text_submitted"]
-[connection signal="pressed" from="TextureRect/MarginContainer/VBoxContainer/NameRow/SubmitButton" to="." method="_on_submit_pressed"]
+[connection signal="text_submitted" from="TextureRect/RootVBox/ContentSlot/NameRow/PlayerName" to="." method="_on_line_edit_text_submitted"]
+[connection signal="pressed" from="TextureRect/RootVBox/ContentSlot/NameRow/SubmitButton" to="." method="_on_submit_pressed"]

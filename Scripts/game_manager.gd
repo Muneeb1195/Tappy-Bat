@@ -158,6 +158,9 @@ var stats : Dictionary = {
 var badges : Array[String] = []
 const DAILY_ALL_CLEAR_BONUS : int = 25
 const STREAK_REWARDS : Array[int] = [5, 8, 12, 15, 20, 25, 40]
+const SAVE_PATH : String = "user://savegame.save"
+const SAVE_TMP_PATH : String = "user://savegame.save.tmp"
+const SAVE_BAK_PATH : String = "user://savegame.save.bak"
 
 var daily_bonus_claimed_today : int = 0
 var daily_all_clear_claimed : bool = false
@@ -173,7 +176,9 @@ func _ready() -> void:
 	_check_daily_refresh()
 
 func _notification(what: int) -> void:
-	if what == NOTIFICATION_APPLICATION_PAUSED:
+	if what == NOTIFICATION_APPLICATION_PAUSED or what == NOTIFICATION_WM_CLOSE_REQUEST:
+		save_game()
+	elif what == NOTIFICATION_APPLICATION_FOCUS_OUT and _save_dirty:
 		save_game()
 
 func sort_high_score() -> void:
@@ -483,32 +488,63 @@ func save() -> Dictionary:
 
 func save_game() -> void:
 	_save_dirty = false
-	var save_file : FileAccess = FileAccess.open("user://savegame.save", FileAccess.WRITE)
-	if save_file == null:
-		push_error("Failed to open save file for writing.")
-		return
 	var json_string : String = JSON.stringify(save())
-	save_file.store_line(json_string)
-	save_file.close()
+	var tmp_file : FileAccess = FileAccess.open(SAVE_TMP_PATH, FileAccess.WRITE)
+	if tmp_file == null:
+		var direct_file : FileAccess = FileAccess.open(SAVE_PATH, FileAccess.WRITE)
+		if direct_file == null:
+			push_error("Failed to open save file for writing.")
+			return
+		direct_file.store_line(json_string)
+		direct_file.flush()
+		direct_file.close()
+		return
+	tmp_file.store_line(json_string)
+	tmp_file.flush()
+	tmp_file.close()
 
-func load_game() -> void:
-	if not FileAccess.file_exists("user://savegame.save"):
-		return
-	var save_file : FileAccess = FileAccess.open("user://savegame.save", FileAccess.READ)
+	var save_abs : String = ProjectSettings.globalize_path(SAVE_PATH)
+	var tmp_abs : String = ProjectSettings.globalize_path(SAVE_TMP_PATH)
+	var bak_abs : String = ProjectSettings.globalize_path(SAVE_BAK_PATH)
+	if FileAccess.file_exists(SAVE_PATH):
+		DirAccess.rename_absolute(save_abs, bak_abs)
+	var rename_err : Error = DirAccess.rename_absolute(tmp_abs, save_abs)
+	if rename_err != OK:
+		var fallback_file : FileAccess = FileAccess.open(SAVE_PATH, FileAccess.WRITE)
+		if fallback_file != null:
+			fallback_file.store_line(json_string)
+			fallback_file.flush()
+			fallback_file.close()
+		else:
+			push_error("Failed to finalize atomic save rename: %s" % str(rename_err))
+
+func _load_save_dict_from_file(path : String) -> Dictionary:
+	if not FileAccess.file_exists(path):
+		return {}
+	var save_file : FileAccess = FileAccess.open(path, FileAccess.READ)
 	if save_file == null:
-		push_error("Failed to open save file for reading.")
-		return
+		return {}
 	var json_string : String = save_file.get_line()
 	save_file.close()
+	if json_string.is_empty():
+		return {}
 	var json : JSON = JSON.new()
 	var parse_result : Error = json.parse(json_string)
 	if parse_result != OK:
-		print("JSON Parse Error: ", json.get_error_message(), " in ", json_string, " at line ", json.get_error_line())
-		return
+		print("JSON Parse Error: ", json.get_error_message(), " in ", path, " at line ", json.get_error_line())
+		return {}
 	var saved_data : Variant = json.get_data()
-	if not (saved_data is Dictionary):
-		return
-	var saved_dict : Dictionary = saved_data
+	if saved_data is Dictionary:
+		var d : Dictionary = saved_data
+		return d
+	return {}
+
+func load_game() -> void:
+	var saved_dict : Dictionary = _load_save_dict_from_file(SAVE_PATH)
+	if saved_dict.is_empty():
+		saved_dict = _load_save_dict_from_file(SAVE_BAK_PATH)
+		if saved_dict.is_empty():
+			return
 
 	var raw_scores : Variant = saved_dict.get("High Scores")
 	if raw_scores is Array:

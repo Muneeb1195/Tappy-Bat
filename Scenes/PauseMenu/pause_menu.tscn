@@ -1,109 +1,47 @@
-[gd_scene load_steps=9 format=3 uid="uid://cpfwqb027evqr"]
+[gd_scene load_steps=4 format=3 uid="uid://cpfwqb027evqr"]
 
 [ext_resource type="PackedScene" uid="uid://ddoae0mori3pk" path="res://Scenes/Options_Menu/options_menu.tscn" id="1_3c7w4"]
 [ext_resource type="Script" uid="uid://bxkr7cfyg57jk" path="res://Scripts/pause_menu.gd" id="2_1qmkm"]
 [ext_resource type="FontFile" uid="uid://dnic8o2f6k5lt" path="res://Assets/Fonts/Kenney Blocks.ttf" id="2_mh5iq"]
-[ext_resource type="Texture2D" uid="uid://dtsspwscwogj" path="res://Assets/UI/Rectangle.png" id="4_rectn"]
-[ext_resource type="Texture2D" uid="uid://blitexo0onxhx" path="res://Assets/UI/Rectangle_pressed.png" id="5_rectp"]
-[ext_resource type="Texture2D" uid="uid://bvybv4h83wfrf" path="res://Assets/UI/Rectangle_hover.png" id="6_recth"]
-
-[sub_resource type="AtlasTexture" id="AtlasTexture_pill_n"]
-atlas = ExtResource("4_rectn")
-region = Rect2(0, 8, 32, 17)
-
-[sub_resource type="AtlasTexture" id="AtlasTexture_pill_p"]
-atlas = ExtResource("5_rectp")
-region = Rect2(0, 8, 32, 17)
-
-[sub_resource type="AtlasTexture" id="AtlasTexture_pill_h"]
-atlas = ExtResource("6_recth")
-region = Rect2(0, 8, 32, 17)
 
 [node name="PauseMenu" unique_id=1967848776 instance=ExtResource("1_3c7w4")]
 script = ExtResource("2_1qmkm")
 
-[node name="PauseText" type="Label" parent="TextureRect/MarginContainer" parent_id_path=PackedInt32Array(665311517) index="0" unique_id=1675364258]
+[node name="PauseText" type="Label" parent="TextureRect/RootVBox/ContentSlot" parent_id_path=PackedInt32Array(1275923201) index="0" unique_id=1675364258]
 layout_mode = 2
 size_flags_horizontal = 4
-size_flags_vertical = 0
 theme_override_colors/font_color = Color(0.968627, 0.843137, 0.592157, 1)
 theme_override_fonts/font = ExtResource("2_mh5iq")
-theme_override_font_sizes/font_size = 36
+theme_override_font_sizes/font_size = 38
 text = "PAUSED"
 
-[node name="CenterButtons" type="VBoxContainer" parent="TextureRect/MarginContainer" parent_id_path=PackedInt32Array(665311517) index="1" unique_id=446694177]
+[node name="CenterButtons" type="VBoxContainer" parent="TextureRect/RootVBox/ContentSlot" parent_id_path=PackedInt32Array(1275923201) index="1" unique_id=446694177]
 layout_mode = 2
 size_flags_horizontal = 4
-size_flags_vertical = 4
-theme_override_constants/separation = 10
+theme_override_constants/separation = 12
 
-[node name="ResumeButton" type="TextureButton" parent="TextureRect/MarginContainer/CenterButtons" index="0"]
+[node name="ResumeButton" type="Button" parent="TextureRect/RootVBox/ContentSlot/CenterButtons" index="0"]
 unique_name_in_owner = true
-modulate = Color(1, 0.96, 0.84, 1)
-custom_minimum_size = Vector2(176, 60)
+custom_minimum_size = Vector2(210, 58)
 layout_mode = 2
-texture_normal = SubResource("AtlasTexture_pill_n")
-texture_pressed = SubResource("AtlasTexture_pill_p")
-texture_hover = SubResource("AtlasTexture_pill_h")
-ignore_texture_size = true
-stretch_mode = 5
-
-[node name="Label" type="Label" parent="TextureRect/MarginContainer/CenterButtons/ResumeButton" index="0"]
-layout_mode = 1
-anchors_preset = 15
-anchor_right = 1.0
-anchor_bottom = 1.0
-grow_horizontal = 2
-grow_vertical = 2
+theme_type_variation = &"PrimaryButton"
 theme_override_font_sizes/font_size = 30
 text = "Resume"
-horizontal_alignment = 1
-vertical_alignment = 1
 
-[node name="RestartButton" type="TextureButton" parent="TextureRect/MarginContainer/CenterButtons" index="1"]
+[node name="RestartButton" type="Button" parent="TextureRect/RootVBox/ContentSlot/CenterButtons" index="1"]
 unique_name_in_owner = true
-custom_minimum_size = Vector2(176, 60)
+custom_minimum_size = Vector2(210, 54)
 layout_mode = 2
-texture_normal = SubResource("AtlasTexture_pill_n")
-texture_pressed = SubResource("AtlasTexture_pill_p")
-texture_hover = SubResource("AtlasTexture_pill_h")
-ignore_texture_size = true
-stretch_mode = 5
-
-[node name="Label" type="Label" parent="TextureRect/MarginContainer/CenterButtons/RestartButton" index="0"]
-layout_mode = 1
-anchors_preset = 15
-anchor_right = 1.0
-anchor_bottom = 1.0
-grow_horizontal = 2
-grow_vertical = 2
-theme_override_font_sizes/font_size = 28
+theme_override_font_sizes/font_size = 26
 text = "Restart"
-horizontal_alignment = 1
-vertical_alignment = 1
 
-[node name="SettingsButton" type="TextureButton" parent="TextureRect/MarginContainer/CenterButtons" index="2"]
+[node name="SettingsButton" type="Button" parent="TextureRect/RootVBox/ContentSlot/CenterButtons" index="2"]
 unique_name_in_owner = true
-custom_minimum_size = Vector2(176, 60)
+custom_minimum_size = Vector2(210, 54)
 layout_mode = 2
-texture_normal = SubResource("AtlasTexture_pill_n")
-texture_pressed = SubResource("AtlasTexture_pill_p")
-texture_hover = SubResource("AtlasTexture_pill_h")
-ignore_texture_size = true
-stretch_mode = 5
-
-[node name="Label" type="Label" parent="TextureRect/MarginContainer/CenterButtons/SettingsButton" index="0"]
-layout_mode = 1
-anchors_preset = 15
-anchor_right = 1.0
-anchor_bottom = 1.0
-grow_horizontal = 2
-grow_vertical = 2
-theme_override_font_sizes/font_size = 28
+theme_override_font_sizes/font_size = 26
 text = "Settings"
-horizontal_alignment = 1
-vertical_alignment = 1
 
-[node name="Restart" parent="TextureRect/MarginContainer/HBoxContainer" index="2"]
+[node name="Restart" parent="TextureRect/RootVBox/HBoxContainer" index="2"]
 visible = false
 disabled = true

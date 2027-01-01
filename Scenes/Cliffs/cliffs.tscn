@@ -24,7 +24,7 @@ region_rect = Rect2(88, 0, 112, 320)
 
 [node name="CollisionPolygon2D" type="CollisionPolygon2D" parent="Top" unique_id=546933163]
 position = Vector2(0, -119.5)
-polygon = PackedVector2Array(6, 119.5, 7, 119.5, 36, -191.5, -68, -191.5, -46, -67.8333, -27, -44.5, -13, -49.8333)
+polygon = PackedVector2Array(6, 116.5, 34.5, -191.5, -67, -191.5, -44, -70.5, -26, -48.5, -11, -53.5, -9.5, -38.5)
 
 [node name="Bottom" type="StaticBody2D" parent="." unique_id=516831135]
 collision_mask = 2
@@ -40,7 +40,7 @@ region_rect = Rect2(88, 0, 112, 320)
 [node name="CollisionPolygon2D" type="CollisionPolygon2D" parent="Bottom" unique_id=599892377]
 position = Vector2(0, 119.5)
 scale = Vector2(1, -1)
-polygon = PackedVector2Array(6, 119.5, 7, 119.5, 36, -191.5, -68, -191.5, -45, -67.5, -27, -44.5, -12, -51.5)
+polygon = PackedVector2Array(6, 116.5, 34.5, -191.5, -67, -191.5, -44, -70.5, -26, -48.5, -11, -53.5, -9.5, -38.5)
 
 [node name="Point" type="Area2D" parent="." unique_id=596976395]
 collision_layer = 4

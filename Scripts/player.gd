@@ -21,6 +21,9 @@ enum States {IDLE,JUMP,FALL,DEATH}
 
 const SHIELD_MAT : ShaderMaterial = preload("res://Assets/Shaders/shield_bubble.tres")
 
+static var _cached_shield_tex : ImageTexture = null
+static var _cached_shield_mat : ShaderMaterial = null
+
 var tween : Tween
 var _pulse_tween : Tween
 var _flap_scale_tween : Tween
@@ -31,6 +34,7 @@ var _base_y : float = 0.0
 var has_shield : bool = false
 var _invuln_timer : float = 0.0
 var _shield_bubble : Sprite2D
+var _applied_skin_id : String = "classic"
 var debug_god_mode : bool = false
 var debug_tiny_hitbox : bool = false
 
@@ -43,18 +47,22 @@ func _ready() -> void:
 		GameManager.skin_changed.connect(_on_skin_changed)
 
 func _setup_shield_bubble() -> void:
+	if _cached_shield_tex == null:
+		var img : Image = Image.create_empty(56, 56, false, Image.FORMAT_RGBA8)
+		img.fill(Color.WHITE)
+		_cached_shield_tex = ImageTexture.create_from_image(img)
+	if _cached_shield_mat == null:
+		var mat : ShaderMaterial = SHIELD_MAT.duplicate() as ShaderMaterial
+		mat.set_shader_parameter(&"pixel_steps", 40.0)
+		mat.set_shader_parameter(&"inner_opacity", 0.14)
+		mat.set_shader_parameter(&"rim_thickness", 0.12)
+		_cached_shield_mat = mat
 	_shield_bubble = Sprite2D.new()
-	var img : Image = Image.create_empty(56, 56, false, Image.FORMAT_RGBA8)
-	img.fill(Color.WHITE)
-	_shield_bubble.texture = ImageTexture.create_from_image(img)
+	_shield_bubble.texture = _cached_shield_tex
 	_shield_bubble.centered = true
 	_shield_bubble.position = Vector2(-2.0, 0.0)
 	_shield_bubble.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
-	var mat : ShaderMaterial = SHIELD_MAT.duplicate() as ShaderMaterial
-	mat.set_shader_parameter(&"pixel_steps", 40.0)
-	mat.set_shader_parameter(&"inner_opacity", 0.14)
-	mat.set_shader_parameter(&"rim_thickness", 0.12)
-	_shield_bubble.material = mat
+	_shield_bubble.material = _cached_shield_mat
 	_shield_bubble.z_index = 1
 	_shield_bubble.visible = false
 	add_child(_shield_bubble)
@@ -67,8 +75,14 @@ func _unhandled_input(event: InputEvent) -> void:
 		var key_ev : InputEventKey = event as InputEventKey
 		if key_ev.pressed and not key_ev.echo:
 			_handle_debug_key(key_ev.keycode)
-	if ui.get_input and state != States.DEATH and event.is_action_pressed(&"Jump"):
+	var is_jump_tap : bool = event.is_action_pressed(&"Jump")
+	if not is_jump_tap and event is InputEventScreenTouch:
+		var touch_ev : InputEventScreenTouch = event as InputEventScreenTouch
+		if touch_ev.pressed and touch_ev.index > 0:
+			is_jump_tap = true
+	if ui.get_input and state != States.DEATH and is_jump_tap:
 		state = States.JUMP
+		velocity.y = minf(velocity.y, 0.0)
 		jump_timer.start()
 		player_sprite.frame = 0
 		player_sprite.play(&"Flying")
@@ -201,15 +215,16 @@ func _on_skin_changed(_skin_id : String) -> void:
 
 func apply_skin(skin_data : Dictionary) -> void:
 	player_sprite.modulate = Color.WHITE
-	var bat_path : String = str(skin_data.get("bat_tex", "res://Assets/Player/Bat.png"))
-	var fly_path : String = str(skin_data.get("fly_tex", "res://Assets/Player/Fly.png"))
-	var death_path : String = str(skin_data.get("death_tex", "res://Assets/Player/Death.png"))
+	var skin_id : String = str(skin_data.get("id", "classic"))
+	if skin_id != _applied_skin_id and player_sprite.sprite_frames != null:
+		var bat_path : String = str(skin_data.get("bat_tex", "res://Assets/Player/Bat.png"))
+		var fly_path : String = str(skin_data.get("fly_tex", "res://Assets/Player/Fly.png"))
+		var death_path : String = str(skin_data.get("death_tex", "res://Assets/Player/Death.png"))
 
-	var bat_res : Resource = load(bat_path)
-	var fly_res : Resource = load(fly_path)
-	var death_res : Resource = load(death_path)
+		var bat_res : Resource = load(bat_path)
+		var fly_res : Resource = load(fly_path)
+		var death_res : Resource = load(death_path)
 
-	if player_sprite.sprite_frames != null:
 		var frames : SpriteFrames = player_sprite.sprite_frames.duplicate(true) as SpriteFrames
 		if bat_res is Texture2D:
 			frames.set_frame(&"Idle", 0, bat_res as Texture2D)
@@ -231,6 +246,7 @@ func apply_skin(skin_data : Dictionary) -> void:
 		player_sprite.animation = prev_anim
 		if prev_playing:
 			player_sprite.play()
+		_applied_skin_id = skin_id
 
 	var light_val : Variant = skin_data.get("light", Color(1.0, 0.9, 0.75, 1.0))
 	var flap_val : Variant = skin_data.get("flap", Color(0.95, 0.88, 0.75, 0.75))
@@ -279,7 +295,7 @@ func _handle_debug_key(keycode : Key) -> void:
 		KEY_F2:
 			debug_tiny_hitbox = not debug_tiny_hitbox
 			if collision_shape_2d.shape is CircleShape2D:
-				(collision_shape_2d.shape as CircleShape2D).radius = 4.0 if debug_tiny_hitbox else 12.0
+				(collision_shape_2d.shape as CircleShape2D).radius = 4.0 if debug_tiny_hitbox else 11.0
 			ui.in_game_ui.show_toast("DEBUG: TINY HITBOX ON" if debug_tiny_hitbox else "DEBUG: TINY HITBOX OFF")
 		KEY_F3:
 			if is_instance_valid(level):

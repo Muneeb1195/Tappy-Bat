@@ -25,6 +25,9 @@ func _set_speed(new_speed : float) -> void:
 
 func _physics_process(delta : float) -> void:
 	position.x += speed * delta
+	if position.x < -900.0:
+		queue_free()
+		return
 	if not _collected and not is_zero_approx(speed):
 		_bob_time += delta * 3.0
 		position.y = _base_y + sin(_bob_time) * 6.0

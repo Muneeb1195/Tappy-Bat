@@ -8,11 +8,11 @@ const TAB_STATS : int = 2
 
 @onready var title_label : Label = %TitleLabel
 @onready var list_container : VBoxContainer = %ListContainer
-@onready var back_button : TextureButton = %BackButton
+@onready var back_button : Button = %BackButton
 @onready var play_games_btn : Button = %PlayGamesBtn
-@onready var local_tab : TextureButton = %LocalTab
-@onready var global_tab : TextureButton = %GlobalTab
-@onready var stats_tab : TextureButton = %StatsTab
+@onready var local_tab : Button = %LocalTab
+@onready var global_tab : Button = %GlobalTab
+@onready var stats_tab : Button = %StatsTab
 @onready var span_row : HBoxContainer = %SpanRow
 @onready var all_time_btn : Button = %AllTimeBtn
 @onready var weekly_btn : Button = %WeeklyBtn
@@ -38,7 +38,7 @@ func _ready() -> void:
 		PlayGames.global_scores_failed.connect(_on_global_scores_failed)
 	if not PlayGames.player_score_loaded.is_connected(_on_player_score_loaded):
 		PlayGames.player_score_loaded.connect(_on_player_score_loaded)
-	refresh()
+	_update_tab_styles()
 
 func _select_tab(idx : int) -> void:
 	Audio.play_tap()
@@ -53,11 +53,12 @@ func _select_span(span : int) -> void:
 		_load_global()
 
 func _update_tab_styles() -> void:
-	var active_col : Color = Color(1.0, 0.92, 0.68, 1.0)
-	var idle_col : Color = Color(0.78, 0.78, 0.78, 1.0)
-	local_tab.modulate = active_col if _active_tab == TAB_LOCAL else idle_col
-	global_tab.modulate = active_col if _active_tab == TAB_GLOBAL else idle_col
-	stats_tab.modulate = active_col if _active_tab == TAB_STATS else idle_col
+	local_tab.modulate = Color.WHITE
+	global_tab.modulate = Color.WHITE
+	stats_tab.modulate = Color.WHITE
+	local_tab.theme_type_variation = &"PrimaryButton" if _active_tab == TAB_LOCAL else &""
+	global_tab.theme_type_variation = &"PrimaryButton" if _active_tab == TAB_GLOBAL else &""
+	stats_tab.theme_type_variation = &"PrimaryButton" if _active_tab == TAB_STATS else &""
 	span_row.visible = (_active_tab == TAB_GLOBAL)
 	play_games_btn.visible = (_active_tab == TAB_GLOBAL and PlayGames.gpgs_enabled and (PlayGames.has_plugin() or OS.is_debug_build()))
 	_update_span_styles()
@@ -67,11 +68,12 @@ func _on_play_games_pressed() -> void:
 	PlayGames.show_native_leaderboard()
 
 func _update_span_styles() -> void:
-	var active_col : Color = Color(1.0, 0.92, 0.68, 1.0)
-	var idle_col : Color = Color(0.82, 0.82, 0.82, 0.88)
-	all_time_btn.modulate = active_col if _active_span == PlayGamesManager.SPAN_ALL_TIME else idle_col
-	weekly_btn.modulate = active_col if _active_span == PlayGamesManager.SPAN_WEEKLY else idle_col
-	daily_btn.modulate = active_col if _active_span == PlayGamesManager.SPAN_DAILY else idle_col
+	all_time_btn.modulate = Color.WHITE
+	weekly_btn.modulate = Color.WHITE
+	daily_btn.modulate = Color.WHITE
+	all_time_btn.theme_type_variation = &"PrimaryButton" if _active_span == PlayGamesManager.SPAN_ALL_TIME else &""
+	weekly_btn.theme_type_variation = &"PrimaryButton" if _active_span == PlayGamesManager.SPAN_WEEKLY else &""
+	daily_btn.theme_type_variation = &"PrimaryButton" if _active_span == PlayGamesManager.SPAN_DAILY else &""
 
 func _clear_list() -> void:
 	for child : Node in list_container.get_children():
@@ -159,7 +161,8 @@ func _on_global_scores_failed(reason : String) -> void:
 	_add_line(reason, 26, Color(0.968627, 0.843137, 0.592157, 0.95))
 	var retry_btn : Button = Button.new()
 	retry_btn.text = "Retry"
-	retry_btn.custom_minimum_size = Vector2(120, 40)
+	retry_btn.theme_type_variation = &"PrimaryButton"
+	retry_btn.custom_minimum_size = Vector2(132, 46)
 	retry_btn.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
 	retry_btn.add_theme_font_size_override(&"font_size", 24)
 	retry_btn.pressed.connect(_load_global)
@@ -179,6 +182,8 @@ func _add_rank_row(rank : int, player_name : String, score : int, highlight : bo
 
 	var name_lbl : Label = Label.new()
 	name_lbl.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	name_lbl.clip_text = true
+	name_lbl.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
 	name_lbl.add_theme_font_size_override(&"font_size", 28)
 	name_lbl.add_theme_color_override(&"font_color", col)
 	name_lbl.text = player_name

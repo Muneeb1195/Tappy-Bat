@@ -250,7 +250,7 @@ func _apply_safe_area() -> void:
 	var left_pad : int = maxi(corner_x, inset_left)
 	var right_pad : int = maxi(corner_x, inset_right)
 
-	var pause_w : float = roundf(float(row_h - 2) * (32.0 / 17.0))
+	var pause_w : float = 66.0
 	var points_w : float = 92.0
 	var ff_w : float = 112.0
 
