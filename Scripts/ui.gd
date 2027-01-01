@@ -173,19 +173,8 @@ func _tween_menu(s_node : Control) -> void:
 	else:
 		s_node.scale = Vector2.ONE
 
-func _focus_menu(s_node : Control) -> void:
-	if s_node == main_menu:
-		main_menu.play.grab_focus()
-	elif s_node == hub_menu:
-		hub_menu.back_button.grab_focus()
-	elif s_node == settings_menu:
-		settings_menu.back_button.grab_focus()
-	elif s_node == pause_menu:
-		pause_menu.resume.grab_focus()
-	elif s_node == high_score:
-		high_score.back_button.grab_focus()
-	elif s_node == lose_screen:
-		lose_screen.restart.grab_focus()
+func _focus_menu(_s_node : Control) -> void:
+	get_viewport().gui_release_focus()
 
 func _on_graphics_settings_changed() -> void:
 	call_deferred(&"_apply_safe_area")
