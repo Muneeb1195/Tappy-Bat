@@ -37,9 +37,9 @@ FEATURES
 How far can you fly before the cave catches you?
 ```
 
-### Release Notes — `v1.5.3` (max 500 chars)
+### Release Notes — `v1.5.4` (max 500 chars)
 ```text
-v1.5.3
+v1.5.4
 • Obsidian & Antique Gold pixel-art UI overhaul, auto-sizing menus & live animated Skin Preview for all 9 bats.
 • Upgraded 6-biome pixel-art world textures, new Firefly orb & 48 procedural glowing cave props.
 • Fairer hitboxes, smoother cliff flow, dive-recovery flaps, faster restarts & alternating multi-touch.
